@@ -1,26 +1,113 @@
 @import "tailwindcss";
+@import "@fontsource/fredoka/500.css";
+@import "@fontsource/fredoka/600.css";
+@import "@fontsource/fredoka/700.css";
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/700.css";
+@import "@fontsource/nunito/800.css";
+@import "@fontsource/nunito/900.css";
 
+/* STONKS tokens. Single deliberate dark look (trading floor), Duolingo energy on top. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --bg: #0b1020;
+  --s1: #141b33;
+  --s2: #1c2546;
+  --s3: #26305a;
+  --line: #2a3560;
+  --fg: #f4f6ff;
+  --fg2: #9aa4c7;
+  --up: #2be38a;
+  --up-d: #17a865;
+  --rekt: #ff4d5e;
+  --rekt-d: #c2293a;
+  --coin: #ffc83d;
+  --coin-d: #c9921a;
+  --common: #b8c0da;
+  --rare: #3fa9ff;
+  --epic: #a764ff;
+  --legend: #ffb800;
+  --hot: #ff6b2c;
+  --sky: #3fa9ff;
+  --sky-d: #1f73c2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-s1: var(--s1);
+  --color-s2: var(--s2);
+  --color-s3: var(--s3);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg2: var(--fg2);
+  --color-up: var(--up);
+  --color-rekt: var(--rekt);
+  --color-coin: var(--coin);
+  --color-common: var(--common);
+  --color-rare: var(--rare);
+  --color-epic: var(--epic);
+  --color-legend: var(--legend);
+  --color-hot: var(--hot);
+  --color-sky: var(--sky);
+  --font-display: "Fredoka", "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-body: "Nunito", ui-rounded, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html, body { height: 100%; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+.font-display { font-family: var(--font-display); }
+.tnum { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; border-radius: 12px; }
+button { cursor: pointer; touch-action: manipulation; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Duolingo-style 3D button: 4px darker edge that collapses on press. */
+.btn3d {
+  --c: var(--up); --e: var(--up-d); --t: #06241a;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 22px; border-radius: 16px; border: 0;
+  background: var(--c); color: var(--t);
+  font: 700 17px/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase;
+  box-shadow: 0 4px 0 var(--e);
+  transform: translateY(0);
+  transition: transform 50ms ease-out, box-shadow 50ms ease-out, filter 120ms;
+  user-select: none;
+}
+.btn3d:hover { filter: brightness(1.06); }
+.btn3d:active, .btn3d[data-pressed="true"] { transform: translateY(4px); box-shadow: 0 0 0 var(--e); }
+.btn3d:disabled { --c: var(--s2); --e: #0e1430; --t: var(--fg2); cursor: not-allowed; filter: none; }
+.btn3d.rekt { --c: var(--rekt); --e: var(--rekt-d); --t: #fff; }
+.btn3d.coin { --c: var(--coin); --e: var(--coin-d); --t: #2a1c00; }
+.btn3d.sky { --c: var(--sky); --e: var(--sky-d); --t: #04182b; }
+.btn3d.ghost { --c: var(--s2); --e: #0b1129; --t: var(--fg); }
+.btn3d.sm { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+
+/* Raised surface with a soft bottom edge, used for chunky panels. */
+.panel { background: var(--s1); border-radius: 22px; box-shadow: 0 3px 0 #0a0f22; }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+  25% { transform: scale(.92, 1.06) rotate(2deg); opacity: .85; }
+  50% { transform: scale(1.04, .95) rotate(-1deg); opacity: 1; }
+  75% { transform: scale(.96, 1.03) rotate(3deg); opacity: .7; }
+}
+@keyframes flame { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.12) translateY(-2px); } }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, -4vh) scale(1.15); } 100% { transform: translate(0, 0) scale(1); } }
+@keyframes rays { to { transform: rotate(360deg); } }
+@keyframes hotflame {
+  0%, 100% { transform: translateY(0) scaleY(1); opacity: .9; }
+  50% { transform: translateY(-4px) scaleY(1.15); opacity: 1; }
+}
+@keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: .55; } 50% { transform: scale(1.08); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }

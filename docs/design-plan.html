@@ -1,0 +1,388 @@
+<title>STONKS Design Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column (max 860px), sections stacked; mascot options in a 3-up grid that stacks on phones.
+   Single deliberate dark theme: STONKS is a dark trading app, the plan shows it as it will look. */
+:root {
+  color-scheme: dark;
+  --bg: #0B1020; --s1: #141B33; --s2: #1C2546; --line: #2A3560;
+  --fg: #F4F6FF; --fg2: #9AA4C7;
+  --up: #2BE38A; --up-d: #18A866; --rekt: #FF4D5E; --rekt-d: #C2293A; --coin: #FFC83D; --coin-d: #C9921A;
+  --common: #B8C0DA; --rare: #3FA9FF; --epic: #A764FF; --legend: #FFB800; --hot: #FF6B2C;
+  --display: "Fredoka", "Nunito", ui-rounded, system-ui, sans-serif;
+  --body: "Nunito", ui-rounded, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.55 var(--body); }
+.wrap { max-width: 860px; margin: 0 auto; padding-inline: 16px; padding-block: 40px 80px; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(40px, 9vw, 68px); font-weight: 700; letter-spacing: -0.01em; }
+h1 .tick { color: var(--up); }
+h2 { font-size: 28px; font-weight: 700; }
+h3 { font-size: 20px; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.muted { color: var(--fg2); }
+.eyebrow { font: 800 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--fg2); }
+section { display: grid; gap: 18px; min-width: 0; }
+header { display: grid; gap: 14px; }
+.slogan { font: 700 20px/1.3 var(--display); color: var(--coin); }
+.status { display: inline-flex; gap: 8px; align-items: center; background: var(--s1); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 13px; width: fit-content; }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--coin); }
+
+/* tokens */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sw { background: var(--s1); border-radius: 14px; padding: 10px; display: grid; gap: 8px; min-width: 0; }
+.sw b { display: block; height: 44px; border-radius: 10px; border: 1px solid var(--line); }
+.sw span { font: 600 12px/1.3 var(--mono); color: var(--fg2); }
+.sw strong { font-size: 14px; }
+.rar { display: flex; flex-wrap: wrap; gap: 10px; }
+.gem { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 999px; background: var(--s1); font-weight: 800; font-size: 14px; border: 2px solid currentColor; }
+.gem svg { width: 18px; height: 18px; }
+.typeset { background: var(--s1); border-radius: 18px; padding: 20px; display: grid; gap: 10px; }
+.typeset .d { font: 700 40px/1 var(--display); font-variant-numeric: tabular-nums; }
+.typeset .b { font: 400 16px/1.5 var(--body); color: var(--fg2); }
+
+/* 3D buttons */
+.btns { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.b3d { --c: var(--up); --e: var(--up-d); font: 700 17px/1 var(--display); color: #0B1020; letter-spacing: .02em; text-transform: uppercase;
+  background: var(--c); border: 0; border-radius: 16px; min-height: 52px; padding: 0 26px; cursor: pointer;
+  box-shadow: 0 4px 0 var(--e); transform: translateY(0); transition: transform 60ms, box-shadow 60ms; }
+.b3d:active { transform: translateY(4px); box-shadow: 0 0 0 var(--e); }
+.b3d:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.b3d.rekt { --c: var(--rekt); --e: var(--rekt-d); color: var(--fg); }
+.b3d.coin { --c: var(--coin); --e: var(--coin-d); }
+.b3d.ghost { --c: var(--s2); --e: #0E1430; color: var(--fg); }
+
+/* mascots */
+.mascots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 720px) { .mascots { grid-template-columns: 1fr; } }
+.m { background: var(--s1); border-radius: 20px; padding: 18px; display: grid; gap: 12px; align-content: start; border: 2px solid transparent; }
+.m.pick { border-color: var(--up); }
+.m .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.m .stage figure { margin: 0; background: var(--bg); border-radius: 14px; padding: 10px 6px 6px; display: grid; justify-items: center; gap: 4px; }
+.m .stage figcaption { font: 800 11px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--fg2); }
+.m svg { width: 100%; max-width: 120px; height: auto; }
+.m h3 small { font: 800 12px var(--body); color: var(--fg2); letter-spacing: .08em; text-transform: uppercase; margin-left: 6px; }
+.m p { font-size: 14px; color: var(--fg2); }
+.tag { font: 800 11px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; background: var(--up); color: var(--bg); border-radius: 999px; padding: 5px 10px; width: fit-content; }
+
+/* wireframes */
+.wf { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.wf figure { margin: 0; background: var(--s1); border-radius: 18px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.wf figcaption { font: 600 18px var(--display); }
+pre { margin: 0; overflow-x: auto; font: 12px/1.35 var(--mono); color: var(--fg2); background: var(--bg); border-radius: 12px; padding: 12px; }
+pre em { font-style: normal; color: var(--up); }
+pre u { text-decoration: none; color: var(--coin); }
+pre s { text-decoration: none; color: var(--rekt); }
+pre b { color: var(--fg); font-weight: 600; }
+
+/* tables / lists */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font: 800 11px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--fg2); }
+td.n { text-align: right; font-family: var(--mono); }
+ul, ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 70ch; }
+li::marker { color: var(--fg2); }
+.q { background: var(--s1); border-radius: 18px; padding: 20px; display: grid; gap: 12px; border: 2px solid var(--coin); }
+code { font: 13px var(--mono); background: var(--s2); padding: 1px 6px; border-radius: 6px; }
+footer { color: var(--fg2); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .b3d { transition: none; } }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="status"><i></i>Step 1 of 12 · waiting for your approval</div>
+  <h1>STONKS <span class="tick">▲</span> design plan</h1>
+  <p class="slogan">Open packs. Burn the rekt. Collect the moon.</p>
+  <p class="muted">Tokens, three mascot concepts, wireframes for the three hero screens, and the decisions I need from you before building. Nothing below is final until you pick.</p>
+</header>
+
+<section>
+  <span class="eyebrow">Tokens · colour</span>
+  <h2>Dark trading floor, candy-bright signals</h2>
+  <div class="swatches">
+    <div class="sw"><b style="background:var(--bg)"></b><strong>Background</strong><span>#0B1020</span></div>
+    <div class="sw"><b style="background:var(--s1)"></b><strong>Surface 1</strong><span>#141B33</span></div>
+    <div class="sw"><b style="background:var(--s2)"></b><strong>Surface 2</strong><span>#1C2546</span></div>
+    <div class="sw"><b style="background:var(--fg)"></b><strong>Text</strong><span>#F4F6FF · 2nd #9AA4C7</span></div>
+    <div class="sw"><b style="background:var(--up)"></b><strong>Up</strong><span>#2BE38A · edge #18A866</span></div>
+    <div class="sw"><b style="background:var(--rekt)"></b><strong>Rekt</strong><span>#FF4D5E · edge #C2293A</span></div>
+    <div class="sw"><b style="background:var(--coin)"></b><strong>$STONK</strong><span>#FFC83D · edge #C9921A</span></div>
+  </div>
+  <p class="muted">Rarity always pairs colour with a gem shape, so it reads without colour. Price direction always pairs colour with ▲ / ▼.</p>
+  <div class="rar">
+    <span class="gem" style="color:var(--common)"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="currentColor"/></svg>Common · circle</span>
+    <span class="gem" style="color:var(--rare)"><svg viewBox="0 0 20 20"><path d="M10 2 18 10 10 18 2 10Z" fill="currentColor"/></svg>Rare · diamond</span>
+    <span class="gem" style="color:var(--epic)"><svg viewBox="0 0 20 20"><path d="M10 1.5 17.4 5.8v8.4L10 18.5 2.6 14.2V5.8Z" fill="currentColor"/></svg>Epic · hexagon</span>
+    <span class="gem" style="color:var(--legend)"><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9Z" fill="currentColor"/></svg>Legendary · star</span>
+    <span class="gem" style="color:var(--hot)"><svg viewBox="0 0 20 20"><path d="M10 1c1 4 5 5.5 5 10.5A5 5 0 0 1 5 11.5c0-2.4 1.3-3.7 2.3-4.7.2 1.7 1 2.6 1.9 2.9C9 6.8 9 3.5 10 1Z" fill="currentColor"/></svg>HOT · flame frame</span>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Tokens · type and buttons</span>
+  <h2>Fredoka for numbers that shout, Nunito for everything else</h2>
+  <div class="typeset">
+    <div class="d">12,480 <span style="color:var(--coin)">$STONK</span> · <span style="color:var(--up)">▲ +38.2%</span></div>
+    <div class="b">Body in Nunito 16/1.5. All numbers use tabular figures so odometers don't wobble. Both fonts self-hosted with <code>@fontsource</code> in the app.</div>
+  </div>
+  <p class="muted">3D buttons: solid fill, 4 px darker bottom edge that collapses to 0 on press (translateY 4px), click sound and a 10 ms haptic. Minimum 52 px tall. Press them:</p>
+  <div class="btns">
+    <button class="b3d" type="button">Open pack</button>
+    <button class="b3d rekt" type="button">Burn 12</button>
+    <button class="b3d coin" type="button">400 $STONK</button>
+    <button class="b3d ghost" type="button">Later</button>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Motion token</th><th>Value</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>spring.snappy</td><td>stiffness 500, damping 30</td><td>button release, chips, toggles</td></tr>
+      <tr><td>spring.fan</td><td>stiffness 300, damping 20</td><td>cards fanning out of the pack (from your spec)</td></tr>
+      <tr><td>spring.bouncy</td><td>stiffness 260, damping 12</td><td>XP bar fill, coins landing, mascot reactions</td></tr>
+      <tr><td>flip</td><td>0.45 s, cubic-bezier(.3,1.4,.5,1)</td><td>card reveal on Y axis</td></tr>
+      <tr><td>flash</td><td>600 ms</td><td>price tick green / red</td></tr>
+      <tr><td>radius</td><td>12 · 16 · 24 · 999</td><td>chips · buttons · sheets and cards · pills</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">Mascot · 3 options</span>
+  <h2>Who cheers when you pull a Legendary?</h2>
+  <p class="muted">Each sketch shows idle plus one emotion. All six emotions (idle, hype, shocked, sad, worried, asleep) get drawn for the one you pick, in SVG with Motion so the eyes, brows and body animate separately.</p>
+  <div class="mascots">
+
+    <article class="m pick">
+      <span class="tag">My pick</span>
+      <h3>Wick <small>candle bull</small></h3>
+      <div class="stage">
+        <figure>
+          <svg viewBox="0 0 120 140" role="img" aria-label="Wick idle: a green candlestick bull">
+            <path d="M42 34 Q34 12 18 16" fill="none" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <path d="M78 34 Q86 12 102 16" fill="none" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <line x1="60" y1="112" x2="60" y2="132" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <rect x="32" y="26" width="56" height="90" rx="12" fill="#18A866"/>
+            <rect x="32" y="26" width="56" height="84" rx="12" fill="#2BE38A"/>
+            <circle cx="49" cy="54" r="9" fill="#F4F6FF"/><circle cx="71" cy="54" r="9" fill="#F4F6FF"/>
+            <circle cx="51" cy="56" r="4.5" fill="#0B1020"/><circle cx="73" cy="56" r="4.5" fill="#0B1020"/>
+            <ellipse cx="60" cy="82" rx="17" ry="11" fill="#9CF7CB"/>
+            <ellipse cx="54" cy="82" rx="2.6" ry="3.6" fill="#0B1020"/><ellipse cx="66" cy="82" rx="2.6" ry="3.6" fill="#0B1020"/>
+          </svg>
+          <figcaption>idle</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 120 140" role="img" aria-label="Wick sad: the candle turns red and droops">
+            <path d="M42 36 Q30 30 20 42" fill="none" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <path d="M78 36 Q90 30 100 42" fill="none" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <line x1="60" y1="112" x2="60" y2="132" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <rect x="32" y="30" width="56" height="86" rx="12" fill="#C2293A"/>
+            <rect x="32" y="30" width="56" height="80" rx="12" fill="#FF4D5E"/>
+            <path d="M40 46 L56 51" stroke="#0B1020" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M80 46 L64 51" stroke="#0B1020" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="49" cy="60" r="8" fill="#F4F6FF"/><circle cx="71" cy="60" r="8" fill="#F4F6FF"/>
+            <circle cx="49" cy="63" r="4" fill="#0B1020"/><circle cx="71" cy="63" r="4" fill="#0B1020"/>
+            <path d="M42 70 q-3 7 0 10 q3 -3 0 -10Z" fill="#3FA9FF"/>
+            <ellipse cx="60" cy="88" rx="16" ry="10" fill="#FFB0B8"/>
+            <path d="M53 96 q7 -5 14 0" fill="none" stroke="#0B1020" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <figcaption>sad (red day)</figcaption>
+        </figure>
+      </div>
+      <p>A bull whose body is a candlestick: the wicks are horns and legs. Its colour is the market. Green when your cards pump, red when they dump, gold and glowing on a Legendary. The silhouette works at 24 px as an app icon.</p>
+    </article>
+
+    <article class="m">
+      <h3>Stonky <small>pebble bull</small></h3>
+      <div class="stage">
+        <figure>
+          <svg viewBox="0 0 120 140" role="img" aria-label="Stonky idle: a round grey stone with small gold horns">
+            <path d="M34 50 Q24 34 30 26" fill="none" stroke="#FFC83D" stroke-width="7" stroke-linecap="round"/>
+            <path d="M86 50 Q96 34 90 26" fill="none" stroke="#FFC83D" stroke-width="7" stroke-linecap="round"/>
+            <path d="M22 92 C18 60 38 42 62 42 C88 42 104 62 98 94 C94 116 76 124 58 124 C38 124 24 114 22 92Z" fill="#8790B4"/>
+            <path d="M22 88 C18 58 38 42 62 42 C88 42 104 60 98 88 C92 108 76 114 58 114 C38 114 24 106 22 88Z" fill="#B8C0DA"/>
+            <path d="M40 56 L52 50 L48 64Z" fill="#D6DCEE"/><path d="M78 98 L88 90 L86 102Z" fill="#9AA4C7"/>
+            <circle cx="48" cy="76" r="8" fill="#F4F6FF"/><circle cx="72" cy="76" r="8" fill="#F4F6FF"/>
+            <circle cx="49" cy="77" r="4" fill="#0B1020"/><circle cx="73" cy="77" r="4" fill="#0B1020"/>
+            <path d="M52 96 q8 6 16 0" fill="none" stroke="#0B1020" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <figcaption>idle</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 120 140" role="img" aria-label="Stonky hype: stone with star eyes and an open grin">
+            <path d="M34 46 Q22 28 30 18" fill="none" stroke="#FFC83D" stroke-width="7" stroke-linecap="round"/>
+            <path d="M86 46 Q98 28 90 18" fill="none" stroke="#FFC83D" stroke-width="7" stroke-linecap="round"/>
+            <path d="M22 86 C18 54 38 38 62 38 C88 38 104 56 98 88 C94 110 76 118 58 118 C38 118 24 108 22 86Z" fill="#8790B4"/>
+            <path d="M22 82 C18 52 38 38 62 38 C88 38 104 54 98 82 C92 102 76 108 58 108 C38 108 24 100 22 82Z" fill="#B8C0DA"/>
+            <path d="M48 62l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" fill="#FFB800"/>
+            <path d="M72 62l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" fill="#FFB800"/>
+            <path d="M46 86 q14 18 28 0Z" fill="#0B1020"/>
+            <path d="M16 30 l4 -8 M104 30 l-4 -8 M60 20 v-10" stroke="#FFC83D" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <figcaption>hype</figcaption>
+        </figure>
+      </div>
+      <p>STONKS read as "stones". A smug little rock with gold horns. Funny and very meme-native, but it carries no market meaning, so it can't show green or red days with its body.</p>
+    </article>
+
+    <article class="m">
+      <h3>Bullion <small>coin bull</small></h3>
+      <div class="stage">
+        <figure>
+          <svg viewBox="0 0 120 140" role="img" aria-label="Bullion idle: a gold coin with horns and a face">
+            <path d="M34 40 Q22 20 10 26" fill="none" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <path d="M86 40 Q98 20 110 26" fill="none" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="60" cy="76" r="46" fill="#C9921A"/>
+            <circle cx="60" cy="72" r="46" fill="#FFC83D"/>
+            <circle cx="60" cy="72" r="37" fill="none" stroke="#E5A92A" stroke-width="3"/>
+            <circle cx="48" cy="64" r="7" fill="#0B1020"/><circle cx="72" cy="64" r="7" fill="#0B1020"/>
+            <circle cx="50" cy="62" r="2.2" fill="#F4F6FF"/><circle cx="74" cy="62" r="2.2" fill="#F4F6FF"/>
+            <ellipse cx="60" cy="86" rx="13" ry="8" fill="#FFE08C"/>
+            <ellipse cx="55" cy="86" rx="2.2" ry="3" fill="#0B1020"/><ellipse cx="65" cy="86" rx="2.2" ry="3" fill="#0B1020"/>
+          </svg>
+          <figcaption>idle</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 120 140" role="img" aria-label="Bullion asleep: coin with closed eyes and Z letters">
+            <path d="M34 44 Q24 34 14 40" fill="none" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <path d="M86 44 Q96 34 106 40" fill="none" stroke="#F4F6FF" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="60" cy="82" r="46" fill="#C9921A"/>
+            <circle cx="60" cy="78" r="46" fill="#FFC83D"/>
+            <circle cx="60" cy="78" r="37" fill="none" stroke="#E5A92A" stroke-width="3"/>
+            <path d="M41 70 q7 6 14 0 M65 70 q7 6 14 0" fill="none" stroke="#0B1020" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="60" cy="92" rx="13" ry="8" fill="#FFE08C"/>
+            <circle cx="60" cy="104" r="3" fill="#0B1020"/>
+            <text x="92" y="30" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#9AA4C7">z</text>
+            <text x="102" y="16" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" fill="#9AA4C7">z</text>
+          </svg>
+          <figcaption>asleep (no packs)</figcaption>
+        </figure>
+      </div>
+      <p>The $STONK coin itself, with horns. Great for the economy (it can fly to your balance, spin on burns), but it competes with the coin icon and reads like a generic crypto-exchange mascot.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Wireframes · 390 px</span>
+  <h2>The three hero screens</h2>
+  <div class="wf">
+    <figure>
+      <figcaption>Home / pack hub</figcaption>
+<pre><b>┌──────────────────────────────────┐</b>
+│ <s>🔥</s> 12   <u>◉ 12,480</u>     Lv 7 ▰▰▰▱ │  ← streak · $STONK odometer · XP
+├──────────────────────────────────┤
+│ <em>▲ PEPE +41%</em>  <s>▼ AAPLx −2%</s>  <em>▲ BONK</em>…│  ← live movers ticker (scrolls)
+│                                  │
+│        ╭───── 04:37 ─────╮       │  ← ring countdown to next pack
+│       ╱   ┌──────────┐    ╲      │
+│      │    │  STONKS  │     │     │
+│      │    │  ▓▓PACK▓▓ │     │     │  ← big pack, floats + glows
+│       ╲   └──────────┘    ╱      │
+│        ╰────── 7/15 ─────╯       │  ← stock counter
+│   [ Wick ] "Number go up."       │  ← mascot + speech bubble
+│  ┌────────────────────────────┐  │
+│  │      <em>OPEN PACK  (7)</em>        │  │  ← 3D button
+│  └────────────────────────────┘  │
+│ ┌ Pity ▰▰▰▰▰▰▱▱▱▱ 23/40 Legend ┐ │
+│ ┌ Daily quests ─────────── 1/3 ┐ │
+│ │ Open 3 packs   ▰▰▱  2/3   🎁 │ │
+│ │ Burn 10 commons ▱▱▱ 0/10  🎁 │ │
+│ │ Pull a HOT card ▱      0/1 🎁 │ │
+│ └──────────────────────────────┘ │
+│        Data by Coingecko API     │
+├──────────────────────────────────┤
+│  ⌂ Packs  ▦ Album  🔥 Furnace  ⚑ League  ☺ Me │
+└──────────────────────────────────┘</pre>
+    </figure>
+
+    <figure>
+      <figcaption>Pack opening (4 beats)</figcaption>
+<pre><b>1 ANTICIPATION 0.6s   2 TEAR (swipe)</b>
+┌─────────────┐      ┌─────────────┐
+│      ↑      │      │ ═══<u>✂</u>───── │ ← tear follows
+│   ┌─────┐   │      │   ┌─────┐   │   finger, rip sfx
+│   │PACK │~  │      │   │PACK │   │
+│   └─────┘   │      │   └─────┘   │
+│  ░glow░     │      │ swipe to    │
+│ (tint = best│      │ tear  →     │
+│  rarity)    │      │             │
+└─────────────┘      └─────────────┘
+<b>3 BURST + FAN         4 REVEAL (tap each)</b>
+┌─────────────┐      ┌─────────────┐
+│  ✦  ✧ ✦  ✧  │      │ ┌──┐┌──┐┌──┐│
+│ ┌──┐┌──┐┌──┐│      │ │BT││SO││▒▒││
+│ │▒▒││▒▒││▒▒││      │ └──┘└──┘└──┘│
+│ └──┘└──┘└──┘│      │   ┌──┐ ┌──┐ │
+│   ┌──┐ ┌──┐ │      │   │▒▒│ │<u>★?</u>│ │ ← last card waits,
+│   │▒▒│ │▒▒│ │      │   └──┘ └──┘ │   dims screen if
+│   └──┘ └──┘ │      │ tap to flip │   Epic or better
+└─────────────┘      └─────────────┘
+<b>5 SUMMARY</b>
+┌─────────────────────────────────┐
+│ [C][C][C][R][<u>L★</u>]   NEW NEW       │
+│ +40 XP  ▰▰▰▰▰▰▰▱  Lv 7 → 8!     │
+│ Quest: Open 3 packs ✓ 🎁         │
+│ [ <em>OPEN NEXT (6)</em> ] [ <s>BURN THE REKT</s> ]│
+└─────────────────────────────────┘</pre>
+    </figure>
+
+    <figure>
+      <figcaption>The Furnace</figcaption>
+<pre><b>┌──────────────────────────────────┐</b>
+│ ← Furnace            <u>◉ 12,480</u>    │
+│                                  │
+│          ) )  (  ( )             │
+│        (  ╭──────────╮  )        │  ← fire pit, flames
+│         ) │  ▓▓▓▓▓▓  │ (         │    grow with selection
+│           ╰──────────╯           │
+│     COMBO  <u>×1.3</u>  ▰▰▰▰▰▱▱        │  ← multiplier ×1.0→×1.5
+│     +<u>312 $STONK</u>                  │
+│ ──────────────────────────────── │
+│ [All] [Commons] [Dupes] [Rekt ▼] │  ← filters
+│ ┌──┐┌──┐┌──┐┌──┐                 │
+│ │✓ ││✓ ││  ││✓ │   tap to select │
+│ │C5││C5││R ││<s>C▼</s>│   drag into fire│
+│ └──┘└──┘└──┘└──┘                 │
+│ ┌──┐┌──┐┌──┐┌──┐                 │
+│ │✓ ││  ││✓ ││  │                 │
+│ └──┘└──┘└──┘└──┘                 │
+│  ┌────────────────────────────┐  │
+│  │     <s>BURN 5 → +31 $STONK</s>     │  │  ← red 3D button
+│  └────────────────────────────┘  │
+└──────────────────────────────────┘
+ Burn: cards dissolve to embers,
+ coins arc to the balance, odometer
+ rolls, shake scales with total.</pre>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Economy check</span>
+  <h2>The numbers from your spec hold up</h2>
+  <p class="muted">Expected $STONK if you burn a whole pack (no HOT copies). A premium pack burns back for less than it costs, so there is no infinite loop.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Pack</th><th style="text-align:right">Burn value</th><th style="text-align:right">P(≥1 Legendary)</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Free</td><td class="n">≈ 87</td><td class="n">4.9%</td><td>~5 free packs (≈ 46 min) fund 1 premium</td></tr>
+      <tr><td>Premium (400)</td><td class="n">≈ 265</td><td class="n">27.8%</td><td>burning it back loses ~34%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">With 4.9% per free pack, about 13% of players reach the 40-pack pity. That's enough to make the meter feel real without being the main source of Legendaries.</p>
+</section>
+
+<section class="q">
+  <span class="eyebrow">Decisions I need from you</span>
+  <h2>Before I start step 2</h2>
+  <ol>
+    <li><b>Mascot:</b> Wick, Stonky or Bullion? (I recommend Wick.)</li>
+    <li><b>Coingecko key:</b> is it a Demo key or a Pro key? It changes the base URL and the rate limit, and I need it in <code>~/stonks/.env.local</code>. The on-chain Solana endpoints are the ones to check.</li>
+    <li><b>Albums need fixed card lists.</b> The Solana long tail changes every hour, so a "34/60" album would keep moving. My proposal: the server freezes a <b>season catalog</b> (snapshot of the trending and new pools) once a week, and the album is that season's set. Prices stay live. OK?</li>
+    <li><b>Deploy:</b> your Vercel account via <code>vercel</code> CLI, and a GitHub repo for the hackathon? I'll commit locally after each step and won't push until you say so.</li>
+  </ol>
+</section>
+
+<footer>Not financial advice. It's a card game. · Market data will come from the Coingecko API.</footer>
+</div>
