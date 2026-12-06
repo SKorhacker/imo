@@ -1,0 +1,247 @@
+{
+    "metrics": {
+        "http_req_duration{route:prices}": {
+            "avg": 1.369570641106131,
+            "med": 0.537,
+            "p(95)": 1.835,
+            "p(99)": 28.82803999999995,
+            "max": 136.085,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        },
+        "http_req_receiving": {
+            "p(99)": 0.135,
+            "max": 86.133,
+            "avg": 0.0383795129010073,
+            "med": 0.031,
+            "p(95)": 0.072
+        },
+        "http_req_duration": {
+            "p(99)": 22.685569999999927,
+            "max": 136.085,
+            "avg": 1.2805770013734883,
+            "med": 0.521,
+            "p(95)": 1.777
+        },
+        "http_req_duration{expected_response:true}": {
+            "max": 136.085,
+            "avg": 1.2805770013734883,
+            "med": 0.521,
+            "p(95)": 1.777,
+            "p(99)": 22.685569999999927
+        },
+        "http_req_waiting": {
+            "p(95)": 1.708,
+            "p(99)": 22.544539999999984,
+            "max": 136.041,
+            "avg": 1.2305370474835675,
+            "med": 0.472
+        },
+        "iterations": {
+            "count": 65309,
+            "rate": 914.6242662902314
+        },
+        "data_sent": {
+            "count": 8621029,
+            "rate": 120733.77825095787
+        },
+        "coingecko_calls_during_test": {
+            "count": 6,
+            "rate": 0.08402740200801403,
+            "thresholds": {
+                "count<=10": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 81544,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_connecting": {
+            "avg": 0.003498687824977926,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0.223,
+            "max": 0.998
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "vus": {
+            "value": 131,
+            "min": 94,
+            "max": 1000
+        },
+        "data_received": {
+            "rate": 19328752.644867513,
+            "count": 1380174956
+        },
+        "http_reqs": {
+            "count": 81544,
+            "rate": 1141.9884115569162
+        },
+        "iteration_duration": {
+            "med": 1004.370041,
+            "p(95)": 1452.0928252,
+            "p(99)": 1492.0047583599999,
+            "max": 1608.883833,
+            "avg": 1003.0764055751482
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 146850,
+            "value": 1
+        },
+        "vus_max": {
+            "value": 1000,
+            "min": 1000,
+            "max": 1000
+        },
+        "http_req_blocked": {
+            "avg": 0.008362356519175336,
+            "med": 0.004,
+            "p(95)": 0.008,
+            "p(99)": 0.284,
+            "max": 4.872
+        },
+        "http_req_sending": {
+            "avg": 0.01166044098891063,
+            "med": 0.01,
+            "p(95)": 0.021,
+            "p(99)": 0.041,
+            "max": 2.975
+        },
+        "http_req_duration{route:bet}": {
+            "avg": 0.9226277106949236,
+            "med": 0.451,
+            "p(95)": 1.5484499999999992,
+            "p(99)": 10.39429999999999,
+            "max": 95.546,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        }
+    },
+    "setup_data": {
+        "bettable": [
+            "bitcoin",
+            "ethereum",
+            "binancecoin",
+            "ripple",
+            "solana",
+            "hyperliquid",
+            "dogecoin",
+            "zcash",
+            "chainlink",
+            "cardano",
+            "bitcoin-cash",
+            "litecoin",
+            "uniswap",
+            "avalanche-2",
+            "sui",
+            "hedera-hashgraph",
+            "aave",
+            "ethena",
+            "ondo-finance",
+            "polkadot",
+            "tether-gold",
+            "kinesis-silver",
+            "verified-emeralds",
+            "uranium",
+            "near",
+            "bittensor",
+            "render-token",
+            "worldcoin-wld",
+            "fetch-ai",
+            "virtual-protocol",
+            "grass",
+            "akash-network",
+            "the-graph",
+            "arkham",
+            "ocean-protocol",
+            "ai-rig-complex",
+            "zerebro",
+            "aixbt",
+            "pudgy-penguins",
+            "official-trump",
+            "bonk",
+            "dogwifcoin",
+            "fartcoin",
+            "useless-3",
+            "book-of-meme",
+            "moo-deng",
+            "peanut-the-squirrel",
+            "popcat",
+            "cat-in-a-dogs-world",
+            "gigachad-2",
+            "sol-F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4",
+            "sol-Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+            "sol-GeGrjnLfeHs5snvTRrVZMcHjtKbceiZ5iLa2m8Uvpump",
+            "sol-As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump",
+            "sol-4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+            "sol-9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+            "sol-9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+            "sol-daKZvBEvEvtnX5nhHjoNiuSTWQu5EFWBEJDPkZnm7or",
+            "sol-3gZmTYQwXBLj9cH1DCbH6xrv2xchP7DvpwoxnLx1z3q6",
+            "sol-7u5N2a6aRjL3EpmvFp5LL7dNBHqeC6EAhZ6MMsUspump",
+            "sol-4bv1Vy4rsEeJJywDi4Ho59otbrG24Wj4N1KhAU3Npump",
+            "sol-38M2z4UCfZEkUHFzD48vhKQhFhNyRGto8pZbLjNipump",
+            "sol-Fo2HAwr7ZAUM2bSZ7MWSi16e3aWGpbw5MsUDYCttpump",
+            "sol-4g7EmE4EnfiGde11HjPA3C4t8WKR4oW6VDcezP4aqhr4",
+            "sol-Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+            "sol-9QT8K685Hrae4k11dhGXirdtpfAaimExtyfwt8cPpump",
+            "sol-B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump",
+            "sol-5Bca3oUBDCawrf5WCShW25d2jLJ6hVLXXTn9kpLspump",
+            "sol-CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump",
+            "sol-zcRvzm7gAfYGde8gRwaSYxNryL47SjLVUQLAf1bdoor",
+            "sol-Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump",
+            "sol-E8cEaZfMmAfapcf1dPWYNQkJnuQJY8CVJiKbhiZcpump",
+            "sol-98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+            "sol-8J69rbLTzWWgUJziFY8jeu5tDwEPBwUz4pKBMr5rpump",
+            "sol-63jDWWFwp25ChLvsofbVRMprRbhiXuWoWVxrwFfypump",
+            "sol-EkFRff9a2jKztJHML1LG9FRmEkPJDR6XAYp3uCPdpump",
+            "sol-6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
+            "sol-FFGYqqDdULAQfjg1uUm1usfE8fJSLyKnVBpqZsPGpump",
+            "sol-9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump",
+            "sol-DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump"
+        ],
+        "callsBefore": 108
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+            "prices 200": {
+                "fails": 0,
+                "name": "prices 200",
+                "path": "::prices 200",
+                "id": "2e158979e2753cabb93b7e18a24fcba9",
+                "passes": 65309
+            },
+            "attribution shown": {
+                "name": "attribution shown",
+                "path": "::attribution shown",
+                "id": "a6a26a5ead77df48f141d341eb59caf7",
+                "passes": 65309,
+                "fails": 0
+            },
+            "bet answered": {
+                "name": "bet answered",
+                "path": "::bet answered",
+                "id": "098e3e2292e60436c512ca2e3486be8c",
+                "passes": 16232,
+                "fails": 0
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}

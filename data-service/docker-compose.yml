@@ -1,0 +1,17 @@
+# Runs the data-service with a persistent SQLite volume. Secrets come from ./secrets (never committed).
+services:
+  imo-data:
+    build:
+      context: ..
+      dockerfile: data-service/Dockerfile
+    restart: unless-stopped
+    env_file: ./secrets/.env
+    environment:
+      SOLANA_ANCHOR_KEYPAIR: /run/secrets-imo/anchor-keypair.json
+    volumes:
+      - imo-data:/data
+      - ./secrets/anchor-keypair.json:/run/secrets-imo/anchor-keypair.json:ro
+    ports:
+      - "8787:8787"
+volumes:
+  imo-data:

@@ -1,0 +1,6 @@
+{
+ "retrievedAt": "2026-12-06T15:36:14.862Z",
+ "kind": "bad_request",
+ "status": 404,
+ "message": "CoinGecko 404 on /coins/this-coin-does-not-exist-imo/market_chart: {\"error\":\"coin not found\"}"
+}

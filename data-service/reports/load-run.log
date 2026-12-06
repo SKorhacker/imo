@@ -1,0 +1,152 @@
+
+> @imo/data-service@0.1.0 load
+> tsx scripts/load-run.ts
+
+imo data-service on :8799 · 96 cards · poll 20000 ms · stale after 60000 ms
+time="2026-12-06T17:02:09+01:00" level=info msg="CoinGecko calls during the test: 8 (max allowed 10, independent of VUs)" source=console
+
+
+  █ THRESHOLDS 
+
+    coingecko_calls_during_test
+    ✓ 'count<=10' count=8
+
+    http_req_duration{route:bet}
+    ✓ 'p(95)<250' p(95)=2.71ms
+
+    http_req_duration{route:prices}
+    ✓ 'p(95)<250' p(95)=2.43ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1464    20.542358/s
+    checks_succeeded...: 100.00% 1464 out of 1464
+    checks_failed......: 0.00%   0 out of 1464
+
+    ✓ prices 200
+    ✓ attribution shown
+    ✓ bet answered
+
+    CUSTOM
+    coingecko_calls_during_test....: 8     0.112253/s
+
+    HTTP
+    http_req_duration..............: avg=1.81ms med=1.71ms p(95)=2.47ms p(99)=4.38ms max=15.11ms
+      { expected_response:true }...: avg=1.81ms med=1.71ms p(95)=2.47ms p(99)=4.38ms max=15.11ms
+      { route:bet }................: avg=1.59ms med=1.39ms p(95)=2.71ms p(99)=6.22ms max=12.98ms
+      { route:prices }.............: avg=1.87ms med=1.76ms p(95)=2.43ms p(99)=4.09ms max=15.11ms
+    http_req_failed................: 0.00% 0 out of 819
+    http_reqs......................: 819   11.491934/s
+
+    EXECUTION
+    iteration_duration.............: avg=1s     med=1s     p(95)=1.45s  p(99)=1.49s  max=1.5s   
+    iterations.....................: 648   9.092519/s
+    vus............................: 2     min=0        max=10
+    vus_max........................: 10    min=10       max=10
+
+    NETWORK
+    data_received..................: 14 MB 192 kB/s
+    data_sent......................: 87 kB 1.2 kB/s
+
+
+
+time="2026-12-06T17:03:20+01:00" level=info msg="CoinGecko calls during the test: 6 (max allowed 10, independent of VUs)" source=console
+
+
+  █ THRESHOLDS 
+
+    coingecko_calls_during_test
+    ✓ 'count<=10' count=6
+
+    http_req_duration{route:bet}
+    ✓ 'p(95)<250' p(95)=1.54ms
+
+    http_req_duration{route:prices}
+    ✓ 'p(95)<250' p(95)=1.83ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 146850  2056.570664/s
+    checks_succeeded...: 100.00% 146850 out of 146850
+    checks_failed......: 0.00%   0 out of 146850
+
+    ✓ prices 200
+    ✓ attribution shown
+    ✓ bet answered
+
+    CUSTOM
+    coingecko_calls_during_test....: 6      0.084027/s
+
+    HTTP
+    http_req_duration..............: avg=1.28ms   med=521µs p(95)=1.77ms p(99)=22.68ms max=136.08ms
+      { expected_response:true }...: avg=1.28ms   med=521µs p(95)=1.77ms p(99)=22.68ms max=136.08ms
+      { route:bet }................: avg=922.62µs med=451µs p(95)=1.54ms p(99)=10.39ms max=95.54ms 
+      { route:prices }.............: avg=1.36ms   med=537µs p(95)=1.83ms p(99)=28.82ms max=136.08ms
+    http_req_failed................: 0.00%  0 out of 81544
+    http_reqs......................: 81544  1141.988412/s
+
+    EXECUTION
+    iteration_duration.............: avg=1s       med=1s    p(95)=1.45s  p(99)=1.49s   max=1.6s    
+    iterations.....................: 65309  914.624266/s
+    vus............................: 131    min=94         max=1000
+    vus_max........................: 1000   min=1000       max=1000
+
+    NETWORK
+    data_received..................: 1.4 GB 19 MB/s
+    data_sent......................: 8.6 MB 121 kB/s
+
+
+
+# Load test — 2026-12-06T16:03:21.254Z
+
+Server: `src/api/main.ts` on this machine (darwin/arm64, Node v22.23.1), real CoinGecko key, poll every 20 s (2 calls/poll), SQLite WAL.
+Each player: GET /v1/prices, 25 % of iterations also POST /v1/bets, think time 0.5–1.5 s. Ramp 10 s, then 60 s at full load (70 s window).
+
+| players (VUs) | requests | req/s | prices p95 ms | prices p99 ms | bet p95 ms | errors | CoinGecko calls |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 819 | 11 | 2.4 | 4.1 | 2.7 | 0.00 % | **8** |
+| 1000 | 81544 | 1142 | 1.8 | 28.8 | 1.5 | 0.00 % | **6** |
+
+**Criterion:** CoinGecko calls during the 70 s window are 8 vs 6 at 10 vs 1000 players → constant ✅ (traffic ×100, calls unchanged; ±2 = one poll straddling the window edge).
+Poller over the whole session: 114 calls, by status {"200":114}.
+
+Data by CoinGecko API
+         check_name           violations
+----------------------------  ----------
+bet_price_observed_after_bet           0
+        check_name          violations
+--------------------------  ----------
+bet_price_source_after_bet           0
+          check_name            violations
+------------------------------  ----------
+bet_price_differs_from_journal           0
+      check_name         violations
+-----------------------  ----------
+bet_without_journal_row           0
+        check_name          violations
+--------------------------  ----------
+bet_not_latest_known_price           0
+  check_name     violations
+---------------  ----------
+bet_after_close           0
+  check_name    violations
+--------------  ----------
+duplicate_bets           0
+     check_name        violations
+---------------------  ----------
+daily_budget_exceeded           0
+        check_name          violations
+--------------------------  ----------
+tick_source_after_observed           0
+  check_name    violations
+--------------  ----------
+tick_bad_price           0
+

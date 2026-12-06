@@ -1,0 +1,25 @@
+{
+ "endpoint": "/coins/markets?category=tokenized-stock|xstocks-ecosystem|ondo-tokenized-assets|bstocks-ecosystem",
+ "retrievedAt": "2026-12-06T15:35:33.350Z",
+ "plan": "pro",
+ "method": "logo URL match",
+ "map": {
+  "stock-nvidia": "nvidia-bstocks",
+  "stock-circle": "circle-internet-group-bstock",
+  "stock-alphabet": "alphabet-bstocks-tokenized-stock",
+  "stock-strategy": "microstrategy-xstock",
+  "stock-tesla": "tesla-xstock",
+  "stock-micron": "micron-technology-bstock",
+  "stock-intel": "intel-tokenized-bstocks",
+  "stock-nebius": "nebius-bstocks-tokenized-stock",
+  "stock-sk-hynix": "sk-hynix-bstocks-tokenized-stock",
+  "stock-coinbase": "coinbase-bstocks-tokenized-stock",
+  "stock-sandisk": "sandisk-corporation-xstock",
+  "stock-cea-industries": "cea-industries-bstocks-tokenized-stock",
+  "stock-apple": "apple-xstock",
+  "stock-amazon": "amazon-xstock",
+  "stock-meta": "meta-xstock",
+  "stock-marvell": "marvell-technology-bstocks-tokenized-stock"
+ },
+ "unmatched": []
+}

@@ -1,0 +1,35 @@
+/* IMO design tokens: the only design-system file of bloc 4. Import it once at the app root.
+   Colour roles are fixed by the v2 plan: lime = game + up, violet = Epic, gold = Legendary,
+   red = down, black = Opinion Maker. */
+
+/* House pixel font: drop the file from stonks-da-growth.zip into /public/fonts/imo-pixel.woff2.
+   Until it lands, Silkscreen (SIL OFL, Google Fonts) stands in with the same metrics class. */
+@import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap");
+@font-face {
+  font-family: "IMO Pixel";
+  src: url("/fonts/imo-pixel.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --imo-font-pixel: "IMO Pixel", "Silkscreen", ui-monospace, monospace;
+  --imo-font-pixel-sizes: 8px 16px 24px 32px; /* pixel fonts only at multiples of 8 */
+
+  --imo-lime: #c6ff3d;        /* game, up, primary action */
+  --imo-lime-ink: #0b1400;    /* text on lime */
+  --imo-red: #ff3d5a;         /* down, liquidated */
+  --imo-violet: #9b5cff;      /* Epic */
+  --imo-gold: #ffc21a;        /* Legendary */
+  --imo-black: #050505;       /* Opinion Maker badge */
+  --imo-holo: linear-gradient(115deg, #ff5ce1, #5cf2ff 35%, #c6ff3d 65%, #ffc21a); /* Opinion Maker border */
+
+  --imo-bg: #0d0f14;
+  --imo-surface: #171a22;
+  --imo-line: #2a2f3d;
+  --imo-text: #f2f4f8;
+  --imo-text-dim: #8b93a7;
+  --imo-stale: #8b93a7;       /* price older than STALE_AFTER_MS: greyed, never hidden */
+
+  --imo-pixel: 2px;           /* base pixel unit for borders and shadows */
+  --imo-radius: 0;            /* pixel market: square corners */
+}
