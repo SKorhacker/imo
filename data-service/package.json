@@ -1,0 +1,33 @@
+{
+  "name": "@imo/data-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "IMO bloc 4: CoinGecko price cache, frozen-price bets, nervosity, NYSE close calendar",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "capture": "tsx scripts/capture-fixtures.ts",
+    "start": "tsx src/api/main.ts",
+    "test": "vitest run",
+    "compare": "tsx scripts/compare-live.ts",
+    "verify": "sqlite3 -header -column ${DB_PATH:-data/imo.db} < scripts/verify.sql",
+    "load": "tsx scripts/load-run.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "dotenv": "^16.6.1",
+    "fastify": "^5.12.8"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.20.7",
+    "fast-check": "^3.23.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,0 +1,78 @@
+// HTTP API. Every route reads memory or SQLite only. No route can reach CoinGecko.
+import Fastify from "fastify";
+import type { DB } from "../db/index.js";
+import type { Clock } from "../clock.js";
+import type { PriceCache } from "../cache/index.js";
+import { BetService } from "../bets/index.js";
+import { latestVolatility } from "../volatility/index.js";
+import { gameDayAt, session, opensAt, isStockTradable, CalendarOutOfRangeError, type Session } from "../calendar/index.js";
+import { ATTRIBUTION } from "../config.js";
+import type { CardPrice, CloseResponse, PlaceBetRequest, PricesResponse, SessionInfo, VolatilityResponse } from "../types/contract.js";
+
+export function sessionInfo(s: Session): SessionInfo {
+  return { gameDay: s.day, kind: s.kind, reason: s.reason, opensAt: opensAt(s.day), closeAt: s.closeAt, closeParis: s.closeParis, calendarVersion: s.calendarVersion };
+}
+
+export function buildServer(deps: { db: DB; cache: PriceCache; clock: Clock; staleAfterMs: number; logger?: boolean }) {
+  const { db, cache, clock } = deps;
+  const bets = new BetService(db, cache, clock);
+  const app = Fastify({ logger: deps.logger ?? false });
+
+  app.addHook("onSend", async (_req, reply) => {
+    reply.header("x-data-attribution", ATTRIBUTION);
+  });
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof CalendarOutOfRangeError) return reply.code(503).send({ code: "calendar_out_of_range", message: err.message });
+    const e = err as { statusCode?: number; message?: string };
+    return reply.code(e.statusCode ?? 500).send({ code: "internal", message: e.message ?? String(err) });
+  });
+
+  app.get("/v1/prices", async (): Promise<PricesResponse> => {
+    const s = gameDayAt(clock.now());
+    const kindOf = new Map(cache.cards.map((c) => [c.id, c]));
+    const cards: CardPrice[] = cache.snapshot().map((q) => {
+      const c = kindOf.get(q.cardId)!;
+      const stockOff = c.kind === "stock" && !isStockTradable(s);
+      return {
+        cardId: q.cardId, symbol: c.symbol, kind: c.kind, status: q.status,
+        reason: q.reason ?? (stockOff ? "stocks_closed" : null),
+        priceUsd: q.tick?.priceUsd ?? null, change24h: q.tick?.change24h ?? null, sourceTs: q.tick?.sourceTs ?? null, ageMs: q.ageMs,
+        bettable: q.status === "fresh" && !stockOff,
+      };
+    });
+    return { attribution: ATTRIBUTION, serverTime: clock.now(), session: sessionInfo(s), staleAfterMs: deps.staleAfterMs, cards };
+  });
+
+  app.get<{ Querystring: { at?: string } }>("/v1/session", async (req) => sessionInfo(gameDayAt(req.query.at ? Number(req.query.at) : clock.now())));
+
+  app.get("/v1/volatility", async (): Promise<VolatilityResponse> => ({
+    attribution: ATTRIBUTION,
+    cards: latestVolatility(db).map((v) => ({ cardId: v.card_id, sigma: v.sigma, nReturns: v.n_returns, status: v.status, asOfDay: v.as_of_day })),
+  }));
+
+  app.post<{ Body: PlaceBetRequest }>("/v1/bets", async (req, reply) => {
+    const r = bets.place(req.body ?? ({} as PlaceBetRequest));
+    if (!r.ok) return reply.code(r.error.httpStatus).send(r.error);
+    return reply.code(r.created ? 201 : 200).send(r.bet);
+  });
+
+  app.get<{ Querystring: { userId: string; gameDay?: string } }>("/v1/bets", async (req, reply) => {
+    if (!req.query.userId) return reply.code(400).send({ code: "invalid_request", message: "userId required" });
+    return bets.list(req.query.userId, req.query.gameDay);
+  });
+
+  app.get<{ Params: { gameDay: string } }>("/v1/close/:gameDay", async (req): Promise<CloseResponse> => {
+    const s = session(req.params.gameDay);
+    return {
+      attribution: ATTRIBUTION, gameDay: s.day, closeAt: s.closeAt, final: clock.now() >= s.closeAt,
+      cards: cache.cards.map((c) => {
+        const q = cache.closingPrice(c.id, s.closeAt);
+        return { cardId: c.id, status: q.status, priceUsd: q.tick?.priceUsd ?? null, sourceTs: q.tick?.sourceTs ?? null };
+      }),
+    };
+  });
+
+  app.get("/v1/health", async () => ({ attribution: ATTRIBUTION, serverTime: clock.now(), ...cache.health() }));
+
+  return app;
+}

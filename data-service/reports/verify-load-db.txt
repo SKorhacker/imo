@@ -1,0 +1,32 @@
+verify.sql on the load-test database (5000 bets, 1000 players)
+
+         check_name           violations
+----------------------------  ----------
+bet_price_observed_after_bet           0
+        check_name          violations
+--------------------------  ----------
+bet_price_source_after_bet           0
+          check_name            violations
+------------------------------  ----------
+bet_price_differs_from_journal           0
+      check_name         violations
+-----------------------  ----------
+bet_without_journal_row           0
+        check_name          violations
+--------------------------  ----------
+bet_not_latest_known_price           0
+  check_name     violations
+---------------  ----------
+bet_after_close           0
+  check_name    violations
+--------------  ----------
+duplicate_bets           0
+     check_name        violations
+---------------------  ----------
+daily_budget_exceeded           0
+        check_name          violations
+--------------------------  ----------
+tick_source_after_observed           0
+  check_name    violations
+--------------  ----------
+tick_bad_price           0

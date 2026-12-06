@@ -1,0 +1,6 @@
+{
+ "retrievedAt": "2026-12-06T15:36:15.016Z",
+ "kind": "bad_request",
+ "status": 400,
+ "message": "CoinGecko 400 on /coins/bitcoin/market_chart: {\"error\":\"Invalid value for days parameter. Must be a positive number or 'max'\"}"
+}

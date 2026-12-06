@@ -1,0 +1,247 @@
+{
+    "root_group": {
+        "groups": {},
+        "checks": {
+            "prices 200": {
+                "name": "prices 200",
+                "path": "::prices 200",
+                "id": "2e158979e2753cabb93b7e18a24fcba9",
+                "passes": 648,
+                "fails": 0
+            },
+            "attribution shown": {
+                "name": "attribution shown",
+                "path": "::attribution shown",
+                "id": "a6a26a5ead77df48f141d341eb59caf7",
+                "passes": 648,
+                "fails": 0
+            },
+            "bet answered": {
+                "fails": 0,
+                "name": "bet answered",
+                "path": "::bet answered",
+                "id": "098e3e2292e60436c512ca2e3486be8c",
+                "passes": 168
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "metrics": {
+        "http_req_duration{expected_response:true}": {
+            "med": 1.712,
+            "p(95)": 2.4722,
+            "p(99)": 4.3835799999999985,
+            "max": 15.116,
+            "avg": 1.815470085470083
+        },
+        "vus": {
+            "value": 2,
+            "min": 0,
+            "max": 10
+        },
+        "coingecko_calls_during_test": {
+            "count": 8,
+            "rate": 0.11225332297197746,
+            "thresholds": {
+                "count<=10": false
+            }
+        },
+        "data_sent": {
+            "count": 86712,
+            "rate": 1216.7137676932637
+        },
+        "http_req_duration{route:prices}": {
+            "avg": 1.8741435185185167,
+            "med": 1.765,
+            "p(95)": 2.4358999999999997,
+            "p(99)": 4.097669999999999,
+            "max": 15.116,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        },
+        "http_reqs": {
+            "count": 819,
+            "rate": 11.491933939256192
+        },
+        "iterations": {
+            "count": 648,
+            "rate": 9.092519160730173
+        },
+        "http_req_receiving": {
+            "max": 1.265,
+            "avg": 0.13999877899877897,
+            "med": 0.129,
+            "p(95)": 0.23319999999999994,
+            "p(99)": 0.4021
+        },
+        "http_req_sending": {
+            "p(95)": 0.06,
+            "p(99)": 0.117,
+            "max": 1.742,
+            "avg": 0.04028937728937731,
+            "med": 0.033
+        },
+        "http_req_blocked": {
+            "avg": 0.023039072039072017,
+            "med": 0.011,
+            "p(95)": 0.017,
+            "p(99)": 0.49795999999999946,
+            "max": 2.315
+        },
+        "http_req_waiting": {
+            "avg": 1.6351819291819283,
+            "med": 1.54,
+            "p(95)": 2.2425999999999995,
+            "p(99)": 3.85078,
+            "max": 14.045
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0.37179999999999974,
+            "max": 0.631,
+            "avg": 0.006389499389499391
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "http_req_duration{route:bet}": {
+            "max": 12.989,
+            "avg": 1.5960178571428574,
+            "med": 1.3955,
+            "p(95)": 2.7125999999999992,
+            "p(99)": 6.2292099999999975,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        },
+        "checks": {
+            "passes": 1464,
+            "fails": 0,
+            "value": 1
+        },
+        "iteration_duration": {
+            "avg": 1004.3663274737665,
+            "med": 1004.1257915000001,
+            "p(95)": 1458.3939958499998,
+            "p(99)": 1498.57449,
+            "max": 1504.938208
+        },
+        "data_received": {
+            "count": 13709397,
+            "rate": 192365.67114900736
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 819,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "vus_max": {
+            "value": 10,
+            "min": 10,
+            "max": 10
+        },
+        "http_req_duration": {
+            "avg": 1.815470085470083,
+            "med": 1.712,
+            "p(95)": 2.4722,
+            "p(99)": 4.3835799999999985,
+            "max": 15.116
+        }
+    },
+    "setup_data": {
+        "bettable": [
+            "bitcoin",
+            "ethereum",
+            "binancecoin",
+            "ripple",
+            "solana",
+            "hyperliquid",
+            "dogecoin",
+            "zcash",
+            "chainlink",
+            "cardano",
+            "bitcoin-cash",
+            "litecoin",
+            "uniswap",
+            "avalanche-2",
+            "sui",
+            "hedera-hashgraph",
+            "aave",
+            "ethena",
+            "ondo-finance",
+            "polkadot",
+            "tether-gold",
+            "kinesis-silver",
+            "verified-emeralds",
+            "uranium",
+            "near",
+            "bittensor",
+            "render-token",
+            "worldcoin-wld",
+            "fetch-ai",
+            "virtual-protocol",
+            "grass",
+            "akash-network",
+            "the-graph",
+            "arkham",
+            "ocean-protocol",
+            "ai-rig-complex",
+            "zerebro",
+            "aixbt",
+            "pudgy-penguins",
+            "official-trump",
+            "bonk",
+            "dogwifcoin",
+            "fartcoin",
+            "useless-3",
+            "book-of-meme",
+            "moo-deng",
+            "peanut-the-squirrel",
+            "popcat",
+            "cat-in-a-dogs-world",
+            "gigachad-2",
+            "sol-F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4",
+            "sol-Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+            "sol-GeGrjnLfeHs5snvTRrVZMcHjtKbceiZ5iLa2m8Uvpump",
+            "sol-As3rxG4S3zAfWiKfxdJmZNP2YERkif94yio9MZ7Jpump",
+            "sol-4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+            "sol-9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+            "sol-9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+            "sol-daKZvBEvEvtnX5nhHjoNiuSTWQu5EFWBEJDPkZnm7or",
+            "sol-3gZmTYQwXBLj9cH1DCbH6xrv2xchP7DvpwoxnLx1z3q6",
+            "sol-7u5N2a6aRjL3EpmvFp5LL7dNBHqeC6EAhZ6MMsUspump",
+            "sol-4bv1Vy4rsEeJJywDi4Ho59otbrG24Wj4N1KhAU3Npump",
+            "sol-38M2z4UCfZEkUHFzD48vhKQhFhNyRGto8pZbLjNipump",
+            "sol-Fo2HAwr7ZAUM2bSZ7MWSi16e3aWGpbw5MsUDYCttpump",
+            "sol-4g7EmE4EnfiGde11HjPA3C4t8WKR4oW6VDcezP4aqhr4",
+            "sol-Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+            "sol-9QT8K685Hrae4k11dhGXirdtpfAaimExtyfwt8cPpump",
+            "sol-B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump",
+            "sol-5Bca3oUBDCawrf5WCShW25d2jLJ6hVLXXTn9kpLspump",
+            "sol-CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump",
+            "sol-zcRvzm7gAfYGde8gRwaSYxNryL47SjLVUQLAf1bdoor",
+            "sol-Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump",
+            "sol-E8cEaZfMmAfapcf1dPWYNQkJnuQJY8CVJiKbhiZcpump",
+            "sol-98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+            "sol-8J69rbLTzWWgUJziFY8jeu5tDwEPBwUz4pKBMr5rpump",
+            "sol-63jDWWFwp25ChLvsofbVRMprRbhiXuWoWVxrwFfypump",
+            "sol-EkFRff9a2jKztJHML1LG9FRmEkPJDR6XAYp3uCPdpump",
+            "sol-6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
+            "sol-FFGYqqDdULAQfjg1uUm1usfE8fJSLyKnVBpqZsPGpump",
+            "sol-9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump",
+            "sol-DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump"
+        ],
+        "callsBefore": 100
+    }
+}

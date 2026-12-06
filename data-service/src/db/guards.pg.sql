@@ -1,0 +1,6 @@
+-- PostgreSQL: same guards as guards.sqlite.sql.
+CREATE OR REPLACE FUNCTION imo_forbid() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION '% is append-only/immutable (% refused)', TG_TABLE_NAME, TG_OP; END $$;
+CREATE OR REPLACE TRIGGER price_ticks_append_only BEFORE UPDATE OR DELETE ON price_ticks FOR EACH ROW EXECUTE FUNCTION imo_forbid();
+CREATE OR REPLACE TRIGGER bets_immutable BEFORE UPDATE OR DELETE ON bets FOR EACH ROW EXECUTE FUNCTION imo_forbid();
+CREATE OR REPLACE TRIGGER volatility_versioned BEFORE UPDATE ON volatility FOR EACH ROW EXECUTE FUNCTION imo_forbid();
