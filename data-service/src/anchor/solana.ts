@@ -29,8 +29,9 @@ export class SolanaMemoSender implements MemoSender {
   async send(memo: string) {
     const ix = new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [{ pubkey: this.payer.publicKey, isSigner: true, isWritable: false }], data: Buffer.from(memo, "utf8") });
     const signature = await sendAndConfirmTransaction(this.conn, new Transaction().add(ix), [this.payer], { commitment: "confirmed" });
-    const tx = await this.conn.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
-    return { signature, slot: tx?.slot ?? 0 };
+    // The tx is confirmed: from here nothing may throw, or the batch would be re-sent (public devnet RPCs 429 often).
+    const slot = await this.conn.getSignatureStatus(signature).then((r) => r.value?.slot ?? 0, () => 0);
+    return { signature, slot };
   }
 
   /** Reads a transaction back and returns its memo text (from the Memo program log line). */

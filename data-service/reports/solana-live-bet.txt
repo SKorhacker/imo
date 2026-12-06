@@ -1,0 +1,9 @@
+Live server (http://89.117.60.148:8787), bet placed through the public API on 06/12/2026, checked independently:
+
+bet 00a9c020-57a2-4f81-9d4d-b29362c04f04: up 10 on solana at $62.712443218501875 (2026-12-06T16:43:52.011Z)
+memo on chain (slot 530166704, 2026-12-06T16:44:16.000Z): imo:v1:bets:1:cd44ab98dad9a11b232bfb0919475858f49841be649c3207d809458d86bdedb1
+✅ commitment recomputed from bet fields
+✅ Merkle proof leads to the root
+✅ root is in the on-chain memo
+✅ transaction succeeded on Solana
+https://explorer.solana.com/tx/5BMqbBptugcYSsCh9xMY24CuHYXM4PEjEyQPoLsqh291K5BzkWUJf6g9yqxMRg1WUN7q7HPLXXF8eiatELC46kq8?cluster=devnet

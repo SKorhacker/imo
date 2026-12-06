@@ -11,7 +11,7 @@ npm test                      # 75 tests: invariants, 429/500/timeout, stale cac
 npm start                     # API on :8787 (polls CoinGecko every 20 s)
 ```
 
-Proofs: `npm run compare` (cache vs live API), `npm run load` (k6, 10 then 1,000 players), `npm run verify` (verify.sql on the database). Outputs are in `reports/`.
+Proofs: `npm run compare` (cache vs live API), `npm run load` (k6, 10 then 1,000 players), `npm run verify` (verify.sql on the database), `npx tsx scripts/e2e-devnet.ts` (full loop on Solana devnet with 1-minute bets). Outputs are in `reports/` — see `solana-e2e.md` and `solana-live-bet.txt` for real devnet transactions.
 Contract for Kevin and Adam: [`src/types/contract.ts`](src/types/contract.ts). Invariants: [`INVARIANTS.md`](INVARIANTS.md). Assumptions and verified facts: [`ASSUMPTIONS.md`](ASSUMPTIONS.md).
 
 ## How it works

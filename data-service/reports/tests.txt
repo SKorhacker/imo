@@ -1,7 +1,10 @@
 
  RUN  v3.2.7 /Users/pierres/stonks/data-service
 
- ✓ tests/coingecko-errors.test.ts (9 tests) 170ms
+ ✓ tests/coingecko-errors.test.ts (9 tests) 240ms
+ ✓ tests/concurrency.test.ts (4 tests) 847ms
+   ✓ double click and races (B1, B5) > 50 identical clicks in parallel -> one 201, 49 × 200 with the same bet  377ms
+   ✓ double click and races (B1, B5) > 8 OS threads, 8 SQLite connections, same file, released together: still one bet and a budget ≤ 50  443ms
 stdout | tests/volatility.test.ts > real 30-day CoinGecko histories (fixtures/history, 96 cards) > prints the README example (BTC, NVDA xStock, a young meme)
 bitcoin                                          σ=3.77%/day  n=30  ok
 stock-nvidia                                     σ=7.67%/day  n=20  ok
@@ -9,43 +12,41 @@ dogecoin                                         σ=4.53%/day  n=30  ok
 sol-F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4 σ=10.22%/day  n=4  fallback_album
 status counts { ok: 72, fallback_album: 17, clamped_max: 7 }
 
- ✓ tests/volatility.test.ts (10 tests) 691ms
-   ✓ bounds and missing data (V2, V3) > σ is always within [SIGMA.min, SIGMA.max], whatever the prices  666ms
- ✓ tests/concurrency.test.ts (4 tests) 919ms
-   ✓ double click and races (B1, B5) > 50 identical clicks in parallel -> one 201, 49 × 200 with the same bet  339ms
-   ✓ double click and races (B1, B5) > 8 OS threads, 8 SQLite connections, same file, released together: still one bet and a budget ≤ 50  548ms
- ✓ tests/stale-cache.test.ts (5 tests) 1509ms
-   ✓ freshness rule (C3, B4) > C1: 1,000 reads of /v1/prices trigger zero CoinGecko calls  1399ms
- ✓ tests/calendar.test.ts (33 tests) 1663ms
-   ✓ pack day = Paris date, bet closes 24 h later (K1, K4) > K4: for every instant t, startsAt <= t < endsAt and day = Paris date  1312ms
+ ✓ tests/volatility.test.ts (10 tests) 801ms
+   ✓ bounds and missing data (V2, V3) > σ is always within [SIGMA.min, SIGMA.max], whatever the prices  778ms
+ ✓ tests/stale-cache.test.ts (5 tests) 1542ms
+   ✓ freshness rule (C3, B4) > C1: 1,000 reads of /v1/prices trigger zero CoinGecko calls  1373ms
+ ✓ tests/calendar.test.ts (33 tests) 1696ms
+   ✓ NYSE session close = 16:00 New York in UTC (used to pick stock closes for nervosity) > zonedToUtc round-trips every day of 2026-2028  337ms
+   ✓ pack day = Paris date, bet closes 24 h later (K1, K4) > K4: for every instant t, startsAt <= t < endsAt and day = Paris date  1024ms
 stdout | tests/schema-postgres.test.ts > schema.sql is Postgres-compatible > applies, enforces CHECK/UNIQUE/FK, guards block UPDATE/DELETE, verify.sql runs
 PostgreSQL 16.4: schema + guards + verify.sql OK
 
- ✓ tests/schema-postgres.test.ts (1 test) 2314ms
-   ✓ schema.sql is Postgres-compatible > applies, enforces CHECK/UNIQUE/FK, guards block UPDATE/DELETE, verify.sql runs  2312ms
+ ✓ tests/schema-postgres.test.ts (1 test) 2330ms
+   ✓ schema.sql is Postgres-compatible > applies, enforces CHECK/UNIQUE/FK, guards block UPDATE/DELETE, verify.sql runs  2328ms
+ ✓ tests/anchor.test.ts (7 tests) 2140ms
+   ✓ Merkle tree > every proof verifies; any tampering fails (300 random trees)  1970ms
 stdout | tests/invariants.test.ts > property: any sequence of polls, outages, clock skew and clicks keeps every invariant (P2, B2, B5) > verify.sql finds 0 violations and frozen price = last known price at the click
 bet outcomes over 300 random runs {
-  card_excluded: 703,
-  price_stale: 1470,
-  invalid_stake: 232,
-  created: 391,
-  already_bet: 43,
-  repeat: 6,
-  daily_budget_exceeded: 33
+  price_stale: 1485,
+  card_excluded: 756,
+  invalid_stake: 259,
+  created: 405,
+  already_bet: 61,
+  daily_budget_exceeded: 48,
+  repeat: 7
 }
 
- ✓ tests/anchor.test.ts (7 tests) 2420ms
-   ✓ Merkle tree > every proof verifies; any tampering fails (300 random trees)  2244ms
- ✓ tests/invariants.test.ts (4 tests) 2569ms
-   ✓ property: any sequence of polls, outages, clock skew and clicks keeps every invariant (P2, B2, B5) > verify.sql finds 0 violations and frozen price = last known price at the click  2546ms
+ ✓ tests/invariants.test.ts (4 tests) 2570ms
+   ✓ property: any sequence of polls, outages, clock skew and clicks keeps every invariant (P2, B2, B5) > verify.sql finds 0 violations and frozen price = last known price at the click  2531ms
 stdout | tests/replay.test.ts > replay of a recorded day (10 cards, 2026-12-05T15:40:00.000Z → 2026-12-06T15:30:00.000Z) > journal = recording; CoinGecko calls = 2 per poll whatever happens; bets freeze the right price
 replayed 2861 polls, 5722 CoinGecko calls, 2307 bets, 2020 settlements, verify.sql all 0
 
- ✓ tests/replay.test.ts (2 tests) 3126ms
-   ✓ replay of a recorded day (10 cards, 2026-12-05T15:40:00.000Z → 2026-12-06T15:30:00.000Z) > journal = recording; CoinGecko calls = 2 per poll whatever happens; bets freeze the right price  2828ms
+ ✓ tests/replay.test.ts (2 tests) 3113ms
+   ✓ replay of a recorded day (10 cards, 2026-12-05T15:40:00.000Z → 2026-12-06T15:30:00.000Z) > journal = recording; CoinGecko calls = 2 per poll whatever happens; bets freeze the right price  2825ms
 
  Test Files  9 passed (9)
       Tests  75 passed (75)
-   Start at  17:35:55
-   Duration  3.73s (transform 496ms, setup 0ms, collect 2.62s, tests 15.38s, environment 1ms, prepare 948ms)
+   Start at  17:49:09
+   Duration  3.88s (transform 655ms, setup 0ms, collect 3.23s, tests 15.28s, environment 2ms, prepare 1.66s)
 
