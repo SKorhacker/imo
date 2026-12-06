@@ -33,3 +33,9 @@ Each line names the test that enforces it. If a test is missing, the invariant i
 - **K2** A weekend or an NYSE holiday is a Crypto Day: stocks can't be bet. The close is still 16:00 NY. Proof: same file.
 - **K3** A date outside the versioned calendar throws (fail-closed). We never guess a holiday. Proof: same file.
 - **K4** For every instant t, `gameDayAt(t)` is unique and `t < closeAt(gameDayAt(t))`. Proof: property test.
+
+## Solana anchoring (added 06/12)
+- **S1** Every bet ends up in exactly one Merkle batch whose root is in a confirmed Memo transaction. Until then, `/v1/bets/:id/proof` answers `pending`. Proof: `tests/anchor.test.ts`.
+- **S2** A bet can be verified from public data only: commitment recomputed from its fields → Merkle proof → root read from the transaction on Solana. Proof: `scripts/verify-anchor.ts` (independent), `tests/anchor.test.ts`.
+- **S3** An RPC failure writes nothing and loses no bet: the same bets go out in the next batch. anchors and bet_anchors are append-only. Proof: same test.
+- **S4** One closing-price anchor per game day, ≥ 1 min after the close, rebuildable from `GET /v1/close/:day`. Stale closes are anchored too (refunds become verifiable). Proof: same test.

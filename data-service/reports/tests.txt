@@ -1,7 +1,7 @@
 
  RUN  v3.2.7 /Users/pierres/stonks/data-service
 
- ✓ tests/coingecko-errors.test.ts (9 tests) 225ms
+ ✓ tests/coingecko-errors.test.ts (9 tests) 159ms
 stdout | tests/volatility.test.ts > real 30-day CoinGecko histories (fixtures/history, 96 cards) > prints the README example (BTC, NVDA xStock, a young meme)
 bitcoin                                          σ=3.77%/day  n=30  ok
 stock-nvidia                                     σ=7.67%/day  n=20  ok
@@ -9,41 +9,43 @@ dogecoin                                         σ=4.53%/day  n=30  ok
 sol-F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4 σ=10.22%/day  n=4  fallback_album
 status counts { ok: 72, fallback_album: 17, clamped_max: 7 }
 
- ✓ tests/volatility.test.ts (10 tests) 915ms
-   ✓ bounds and missing data (V2, V3) > σ is always within [SIGMA.min, SIGMA.max], whatever the prices  872ms
- ✓ tests/concurrency.test.ts (4 tests) 1031ms
-   ✓ double click and races (B1, B5) > 8 OS threads, 8 SQLite connections, same file, released together: still one bet and a budget ≤ 50  702ms
- ✓ tests/stale-cache.test.ts (4 tests) 1690ms
-   ✓ freshness rule (C3, B4) > C1: 1,000 reads of /v1/prices trigger zero CoinGecko calls  1615ms
- ✓ tests/calendar.test.ts (28 tests) 1923ms
-   ✓ game day with a simulated clock > K4: for every instant t, opensAt(day) <= t < closeAt(day)  1462ms
+ ✓ tests/volatility.test.ts (10 tests) 589ms
+   ✓ bounds and missing data (V2, V3) > σ is always within [SIGMA.min, SIGMA.max], whatever the prices  553ms
+ ✓ tests/concurrency.test.ts (4 tests) 819ms
+   ✓ double click and races (B1, B5) > 8 OS threads, 8 SQLite connections, same file, released together: still one bet and a budget ≤ 50  605ms
+ ✓ tests/stale-cache.test.ts (5 tests) 1295ms
+   ✓ freshness rule (C3, B4) > C1: 1,000 reads of /v1/prices trigger zero CoinGecko calls  1217ms
+ ✓ tests/calendar.test.ts (28 tests) 1464ms
+   ✓ game day with a simulated clock > K4: for every instant t, opensAt(day) <= t < closeAt(day)  1217ms
 stdout | tests/schema-postgres.test.ts > schema.sql is Postgres-compatible > applies, enforces CHECK/UNIQUE/FK, guards block UPDATE/DELETE, verify.sql runs
 PostgreSQL 16.4: schema + guards + verify.sql OK
 
- ✓ tests/schema-postgres.test.ts (1 test) 2623ms
-   ✓ schema.sql is Postgres-compatible > applies, enforces CHECK/UNIQUE/FK, guards block UPDATE/DELETE, verify.sql runs  2621ms
+ ✓ tests/schema-postgres.test.ts (1 test) 1967ms
+   ✓ schema.sql is Postgres-compatible > applies, enforces CHECK/UNIQUE/FK, guards block UPDATE/DELETE, verify.sql runs  1966ms
 stdout | tests/invariants.test.ts > property: any sequence of polls, outages, clock skew and clicks keeps every invariant (P2, B2, B5) > verify.sql finds 0 violations and frozen price = last known price at the click
 bet outcomes over 300 random runs {
-  price_stale: 1516,
-  created: 366,
-  invalid_stake: 256,
-  card_excluded: 735,
-  already_bet: 42,
-  daily_budget_exceeded: 37,
-  repeat: 8
+  card_excluded: 742,
+  created: 371,
+  invalid_stake: 265,
+  price_stale: 1432,
+  daily_budget_exceeded: 42,
+  repeat: 6,
+  already_bet: 52
 }
 
- ✓ tests/invariants.test.ts (4 tests) 2699ms
-   ✓ property: any sequence of polls, outages, clock skew and clicks keeps every invariant (P2, B2, B5) > verify.sql finds 0 violations and frozen price = last known price at the click  2651ms
+ ✓ tests/invariants.test.ts (4 tests) 2153ms
+   ✓ property: any sequence of polls, outages, clock skew and clicks keeps every invariant (P2, B2, B5) > verify.sql finds 0 violations and frozen price = last known price at the click  2132ms
 stdout | tests/replay.test.ts > replay of a recorded day (10 cards, 2026-12-05T15:40:00.000Z → 2026-12-06T15:30:00.000Z) > journal = recording; CoinGecko calls = 2 per poll whatever happens; bets freeze the right price
 replayed 2861 polls, 5722 CoinGecko calls, 2183 bets, verify.sql all 0
 
- ✓ tests/replay.test.ts (2 tests) 3166ms
-   ✓ replay of a recorded day (10 cards, 2026-12-05T15:40:00.000Z → 2026-12-06T15:30:00.000Z) > journal = recording; CoinGecko calls = 2 per poll whatever happens; bets freeze the right price  2854ms
-   ✓ replay of a recorded day (10 cards, 2026-12-05T15:40:00.000Z → 2026-12-06T15:30:00.000Z) > C5: a one-poll ×10 bad tick on BTC is never journaled; a real level change is accepted after confirmation  310ms
+ ✓ tests/anchor.test.ts (6 tests) 2145ms
+   ✓ Merkle tree > every proof verifies; any tampering fails (300 random trees)  2004ms
+ ✓ tests/replay.test.ts (2 tests) 2549ms
+   ✓ replay of a recorded day (10 cards, 2026-12-05T15:40:00.000Z → 2026-12-06T15:30:00.000Z) > journal = recording; CoinGecko calls = 2 per poll whatever happens; bets freeze the right price  2194ms
+   ✓ replay of a recorded day (10 cards, 2026-12-05T15:40:00.000Z → 2026-12-06T15:30:00.000Z) > C5: a one-poll ×10 bad tick on BTC is never journaled; a real level change is accepted after confirmation  354ms
 
- Test Files  8 passed (8)
-      Tests  62 passed (62)
-   Start at  16:59:45
-   Duration  4.61s (transform 1.17s, setup 0ms, collect 4.23s, tests 14.27s, environment 3ms, prepare 2.15s)
+ Test Files  9 passed (9)
+      Tests  69 passed (69)
+   Start at  17:21:46
+   Duration  3.12s (transform 1.01s, setup 0ms, collect 2.58s, tests 13.14s, environment 1ms, prepare 926ms)
 

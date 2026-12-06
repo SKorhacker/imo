@@ -89,6 +89,11 @@ export class BetService {
     return tx.immediate();
   }
 
+  get(betId: string): Bet | null {
+    const r = this.db.prepare(`SELECT * FROM bets WHERE bet_id = ?`).get(betId) as BetRow | undefined;
+    return r ? toBet(r) : null;
+  }
+
   list(userId: string, gameDay?: string): Bet[] {
     const rows = gameDay
       ? this.db.prepare(`SELECT * FROM bets WHERE user_id = ? AND game_day = ? ORDER BY placed_at`).all(userId, gameDay)

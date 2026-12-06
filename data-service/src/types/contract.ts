@@ -7,7 +7,8 @@
 //   GET  /v1/volatility                 → VolatilityResponse    (σ for leverage = rarity / σ)
 //   POST /v1/bets   PlaceBetRequest     → 201 Bet (new) · 200 Bet (same click repeated) · 4xx/503 BetError
 //   GET  /v1/bets?userId=&gameDay=      → Bet[]
-//   GET  /v1/close/:gameDay             → CloseResponse         (settlement prices, once closeAt has passed)
+//   GET  /v1/close/:gameDay             → CloseResponse         (settlement prices + their Solana anchor)
+//   GET  /v1/bets/:betId/proof          → BetProof              (Merkle proof of the bet, anchored on Solana devnet)
 //   GET  /v1/health                     → poller state + CoinGecko call counters
 
 export type CardStatus = "fresh" | "stale" | "excluded";
@@ -100,12 +101,31 @@ export interface ClosePrice {
   status: CardStatus;
   priceUsd: number | null;
   sourceTs: number | null;
+  /** sha256(gameDay|closeAt|cardId|status|priceUsd|sourceTs): the Merkle leaf anchored on Solana. */
+  leaf: string;
 }
+
+/** A Solana transaction holding a Merkle root in its memo ("imo:v1:bets:<n>:<root>" or "imo:v1:close:<day>:<n>:<root>"). */
+export interface SolanaAnchor {
+  signature: string;
+  root: string;
+  memo: string;
+  slot: number;
+  cluster: string; // "devnet"
+  explorerUrl: string;
+}
+
+/** pending = placed, waiting for the next anchoring batch (≤ 30 s). */
+export type BetProof =
+  | { bet: Bet; status: "pending" }
+  | ({ bet: Bet; status: "anchored"; leafIndex: number; proof: { h: string; s: "L" | "R" }[] } & SolanaAnchor);
 
 export interface CloseResponse {
   attribution: "Data by CoinGecko API";
   gameDay: string;
   closeAt: number;
   final: boolean; // false until serverTime ≥ closeAt
+  /** null until the day's closing prices are anchored (about 1 min after the close). */
+  anchor: SolanaAnchor | null;
   cards: ClosePrice[];
 }

@@ -7,7 +7,7 @@ Players read this service, never CoinGecko. **Data by CoinGecko API.**
 npm install
 cp .env.example .env          # COINGECKO_API_KEY=… (Analyst/Pro key: COINGECKO_PLAN=pro)
 npm run capture               # once: records real CoinGecko responses + 30 days of history into fixtures/
-npm test                      # 62 tests: invariants, 429/500/timeout, stale cache, double click, DST, holidays, replay, Postgres
+npm test                      # 69 tests: invariants, 429/500/timeout, stale cache, double click, DST, holidays, replay, Postgres, Solana anchoring
 npm start                     # API on :8787 (polls CoinGecko every 20 s)
 ```
 
@@ -19,6 +19,7 @@ Contract for Kevin and Adam: [`src/types/contract.ts`](src/types/contract.ts). I
 - **Cache.** One poll every 20 s (CoinGecko's CDN caches 20 s; polling faster re-reads the same answer): a single `/simple/price` call for the 66 listed cards (ids ≤ 500 per call) plus one `/onchain/.../token_price` call for the 30 Solana meme pools. Single-flight. On a 429 it waits for `Retry-After`, or backs off 60 s → 5 min. Every distinct value goes into `price_ticks`, an **append-only** journal. Restarting while CoinGecko is down serves the last known prices. A jump of more than e^0.4 is kept only after a newer CoinGecko value confirms it.
 - **Freshness.** A card's age = now − CoinGecko's `last_updated_at`. Beyond 60 s the card is `stale` (CoinGecko itself updates about every 30 s, measured): its price is still shown, greyed out, and bets on it are suspended. A card that has never been priced is `excluded`.
 - **Frozen price.** `POST /v1/bets` runs one IMMEDIATE transaction: one bet per (user, card, day), stake 1–25, ≤ 50 per day. The bet points to the journal row and copies it. Triggers make it immutable. A repeated identical click returns `200` with the same bet. `scripts/verify.sql` proves that no bet has a price newer than its timestamp.
+- **Solana (devnet).** Every 30 s, the bets not yet anchored form a Merkle tree, and its root goes into one Memo-program transaction (`imo:v1:bets:<n>:<root>`) paid by the server (players have no SOL). One minute after each close, the day's closing prices are anchored the same way (`imo:v1:close:<day>:<n>:<root>`). `GET /v1/bets/:id/proof` returns the bet, its proof and the Explorer link. `npx tsx scripts/verify-anchor.ts <betId> <api>` checks everything **without trusting our server**: commitment recomputed from the bet → proof → root read on Solana. Unlike a bet stored only in our database, nobody can change it after the fact, including us.
 - **Close.** 16:00 America/New_York (13:00 on early closes) → UTC via tzdata: 22:00 in Paris, 21:00 during the DST-gap weeks (e.g. 9–27 March and 26–30 October 2026). Weekends and NYSE holidays are Crypto Days: stocks can't be bet. Versioned calendar for 2026–2028; any other date fails closed.
 
 ## CoinGecko API budget (key: 500 req/min, 500,000 calls/month)
@@ -57,11 +58,13 @@ Out of 96 cards: 72 `ok`, 7 `clamped_max`, 17 `fallback_album`.
 src/coingecko  client (simple/price, onchain token_price, market_chart, ohlcv), error classification, call counter
 src/cache      poller + in-memory cache + journal + freshness + close price
 src/bets       atomic frozen-price bet, commitment for Solana
+src/anchor     Merkle tree + Memo-program anchoring of bets and closing prices (devnet)
 src/volatility σ over 30 days, data holes, NYSE sessions, clamps, fallbacks, weekly job
 src/calendar   versioned nyse.json + close / game day / DST
 src/api        Fastify, /v1/*; main.ts = boot
 src/db         schema.sql (SQLite + Postgres), dialect guards
 src/design     tokens.css (colours + pixel font)
-scripts        capture-fixtures, compare-live, load-run, verify.sql
+scripts        capture-fixtures, compare-live, load-run, verify.sql, verify-anchor
+Dockerfile, docker-compose.yml  deploy (secrets in ./secrets, never committed)
 load/k6.js     load test, criterion = CoinGecko calls constant
 ```

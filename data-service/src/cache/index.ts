@@ -242,6 +242,10 @@ export class PriceCache {
     return { cardId, status: stale ? "stale" : "fresh", reason: stale ? "price_too_old" : null, tick, ageMs };
   }
 
+  get staleAfterMs() {
+    return this.opts.staleAfterMs;
+  }
+
   health() {
     return { lastSuccessAt: this.lastSuccessAt, lastError: this.lastError, consecutiveFailures: this.failures, nextAllowedAt: this.nextAllowedAt || null, cg: this.cg.stats };
   }

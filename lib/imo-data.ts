@@ -6,6 +6,7 @@ import type { Bet, BetError, CloseResponse, PlaceBetRequest, PricesResponse, Ses
 export type * from "../data-service/src/types/contract";
 
 const BASE = process.env.IMO_DATA_URL ?? "http://localhost:8787";
+const WRITE_TOKEN = process.env.IMO_DATA_WRITE_TOKEN;
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE}${path}`, { cache: "no-store" });
@@ -21,7 +22,7 @@ export const imoData = {
   close: (gameDay: string) => get<CloseResponse>(`/v1/close/${gameDay}`),
   /** 201 new bet · 200 same click repeated (same bet returned) · otherwise a BetError with its code. */
   async placeBet(req: PlaceBetRequest): Promise<{ ok: true; bet: Bet } | { ok: false; error: BetError }> {
-    const res = await fetch(`${BASE}/v1/bets`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req), cache: "no-store" });
+    const res = await fetch(`${BASE}/v1/bets`, { method: "POST", headers: { "content-type": "application/json", ...(WRITE_TOKEN ? { authorization: `Bearer ${WRITE_TOKEN}` } : {}) }, body: JSON.stringify(req), cache: "no-store" });
     const body = await res.json();
     return res.ok ? { ok: true, bet: body as Bet } : { ok: false, error: body as BetError };
   },

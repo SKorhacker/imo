@@ -60,3 +60,17 @@ describe("freshness rule (C3, B4)", () => {
     expect(body.cards).toHaveLength(96);
   });
 });
+
+describe("public deploy", () => {
+  it("with API_WRITE_TOKEN, bets need the bearer token; reads stay public", async () => {
+    const at = Date.parse("2026-12-08T15:00:00Z");
+    const env = makeEnv({ at, handler: retimed(at - 5_000) });
+    await env.cache.poll();
+    const app = buildServer({ db: env.db, cache: env.cache, clock: env.clock, staleAfterMs: 60_000, writeToken: "s3cret" });
+    const payload = { userId: "x", cardId: "bitcoin", direction: "up", stake: 5 };
+    expect((await app.inject({ method: "POST", url: "/v1/bets", payload })).statusCode).toBe(401);
+    expect((await app.inject({ method: "POST", url: "/v1/bets", payload, headers: { authorization: "Bearer nope" } })).statusCode).toBe(401);
+    expect((await app.inject({ method: "POST", url: "/v1/bets", payload, headers: { authorization: "Bearer s3cret" } })).statusCode).toBe(201);
+    expect((await app.inject({ method: "GET", url: "/v1/prices" })).statusCode).toBe(200);
+  });
+});

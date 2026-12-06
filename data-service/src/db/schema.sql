@@ -63,3 +63,26 @@ CREATE TABLE IF NOT EXISTS volatility (
   computed_at BIGINT  NOT NULL,
   PRIMARY KEY (card_id, as_of_day)
 );
+
+-- Solana anchors (devnet). One row per confirmed Memo transaction: a Merkle root over bet commitments
+-- (kind = 'bets') or over the day's closing prices (kind = 'close', one per game day).
+CREATE TABLE IF NOT EXISTS anchors (
+  signature  TEXT    PRIMARY KEY,
+  kind       TEXT    NOT NULL CHECK (kind IN ('bets', 'close')),
+  game_day   TEXT,
+  root       TEXT    NOT NULL,
+  leaf_count INTEGER NOT NULL CHECK (leaf_count > 0),
+  memo       TEXT    NOT NULL,
+  slot       BIGINT  NOT NULL,
+  cluster    TEXT    NOT NULL,
+  created_at BIGINT  NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS anchors_one_close_per_day ON anchors (game_day) WHERE kind = 'close';
+
+-- Which anchor holds each bet, and its Merkle proof (JSON array of {h, s}).
+CREATE TABLE IF NOT EXISTS bet_anchors (
+  bet_id     TEXT    PRIMARY KEY REFERENCES bets (bet_id),
+  signature  TEXT    NOT NULL REFERENCES anchors (signature),
+  leaf_index INTEGER NOT NULL,
+  proof      TEXT    NOT NULL
+);
