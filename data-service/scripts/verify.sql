@@ -26,9 +26,18 @@ FROM bets b WHERE EXISTS (
   SELECT 1 FROM price_ticks t2
   WHERE t2.card_id = b.card_id AND t2.observed_at < b.placed_at AND t2.source_ts > b.tick_source_ts);
 
--- B4: no bet placed at or after its close.
+-- B4: a bet closes after it is placed (24 h later).
 SELECT 'bet_after_close' AS check_name, COUNT(*) AS violations
 FROM bets WHERE placed_at >= close_at;
+
+-- K5: no settlement uses a price CoinGecko dated after the bet's close, nor a journal value received after it.
+SELECT 'settlement_price_after_close' AS check_name, COUNT(*) AS violations
+FROM settlements s LEFT JOIN price_ticks t ON t.card_id = (SELECT card_id FROM bets WHERE bet_id = s.bet_id) AND t.source_ts = s.source_ts
+WHERE s.source_ts > s.close_at OR t.observed_at > s.close_at;
+
+-- K5: the settlement is the bet's own close time.
+SELECT 'settlement_close_mismatch' AS check_name, COUNT(*) AS violations
+FROM settlements s JOIN bets b ON b.bet_id = s.bet_id WHERE s.close_at <> b.close_at;
 
 -- B1: one bet per (user, card, game day).
 SELECT 'duplicate_bets' AS check_name, COUNT(*) AS violations

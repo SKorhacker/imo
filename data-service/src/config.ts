@@ -19,6 +19,8 @@ export interface Config {
   dbPath: string;
   port: number;
   catalogPath: string;
+  /** A bet closes this long after it is placed: 24 h (Kevin's v2 doc). A demo server can use a few minutes. */
+  betDurationMs: number;
 }
 
 export function loadConfig(env = process.env): Config {
@@ -33,6 +35,7 @@ export function loadConfig(env = process.env): Config {
     dbPath: env.DB_PATH ?? "data/imo.db",
     port: num("PORT", 8787),
     catalogPath: env.CATALOG_PATH ?? "../lib/catalog/season.json",
+    betDurationMs: num("BET_DURATION_MS", 86_400_000),
   };
 }
 

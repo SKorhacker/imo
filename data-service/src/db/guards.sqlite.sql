@@ -17,3 +17,7 @@ CREATE TRIGGER IF NOT EXISTS bet_anchors_no_update BEFORE UPDATE ON bet_anchors
 BEGIN SELECT RAISE(ABORT, 'bet_anchors are append-only'); END;
 CREATE TRIGGER IF NOT EXISTS bet_anchors_no_delete BEFORE DELETE ON bet_anchors
 BEGIN SELECT RAISE(ABORT, 'bet_anchors are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS settlements_no_update BEFORE UPDATE ON settlements
+BEGIN SELECT RAISE(ABORT, 'settlements are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS settlements_no_delete BEFORE DELETE ON settlements
+BEGIN SELECT RAISE(ABORT, 'settlements are append-only'); END;

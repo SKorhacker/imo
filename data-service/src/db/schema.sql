@@ -35,14 +35,14 @@ CREATE TABLE IF NOT EXISTS bets (
   bet_id            TEXT    PRIMARY KEY,
   user_id           TEXT    NOT NULL,
   card_id           TEXT    NOT NULL,
-  game_day          TEXT    NOT NULL,        -- YYYY-MM-DD, New York calendar date of the close
+  game_day          TEXT    NOT NULL,        -- YYYY-MM-DD, Paris pack day of the bet
   direction         TEXT    NOT NULL CHECK (direction IN ('up', 'down')),
   stake             INTEGER NOT NULL CHECK (stake BETWEEN 1 AND 25),
   placed_at         BIGINT  NOT NULL,
   tick_source_ts    BIGINT  NOT NULL,
   price_usd         DOUBLE PRECISION NOT NULL CHECK (price_usd > 0),
   price_observed_at BIGINT  NOT NULL,
-  close_at          BIGINT  NOT NULL,
+  close_at          BIGINT  NOT NULL,        -- placed_at + 24 h
   commitment        TEXT    NOT NULL,        -- sha256 of the canonical bet, ready to be written on Solana
   UNIQUE (user_id, card_id, game_day),
   FOREIGN KEY (card_id, tick_source_ts) REFERENCES price_ticks (card_id, source_ts),
@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS bets (
   CHECK (placed_at < close_at)
 );
 CREATE INDEX IF NOT EXISTS bets_user_day ON bets (user_id, game_day);
+CREATE INDEX IF NOT EXISTS bets_close_at ON bets (close_at);
 
 -- Nervosity, versioned: a new row per card per weekly run; readers take the latest as_of_day.
 CREATE TABLE IF NOT EXISTS volatility (
@@ -65,11 +66,10 @@ CREATE TABLE IF NOT EXISTS volatility (
 );
 
 -- Solana anchors (devnet). One row per confirmed Memo transaction: a Merkle root over bet commitments
--- (kind = 'bets') or over the day's closing prices (kind = 'close', one per game day).
+-- (kind = 'bets') or over the settlement (close price) of bets whose 24 h are over (kind = 'settle').
 CREATE TABLE IF NOT EXISTS anchors (
   signature  TEXT    PRIMARY KEY,
-  kind       TEXT    NOT NULL CHECK (kind IN ('bets', 'close')),
-  game_day   TEXT,
+  kind       TEXT    NOT NULL CHECK (kind IN ('bets', 'settle')),
   root       TEXT    NOT NULL,
   leaf_count INTEGER NOT NULL CHECK (leaf_count > 0),
   memo       TEXT    NOT NULL,
@@ -77,7 +77,6 @@ CREATE TABLE IF NOT EXISTS anchors (
   cluster    TEXT    NOT NULL,
   created_at BIGINT  NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS anchors_one_close_per_day ON anchors (game_day) WHERE kind = 'close';
 
 -- Which anchor holds each bet, and its Merkle proof (JSON array of {h, s}).
 CREATE TABLE IF NOT EXISTS bet_anchors (
@@ -85,4 +84,19 @@ CREATE TABLE IF NOT EXISTS bet_anchors (
   signature  TEXT    NOT NULL REFERENCES anchors (signature),
   leaf_index INTEGER NOT NULL,
   proof      TEXT    NOT NULL
+);
+
+-- Close price of each bet, fixed once its 24 h are over, and the anchor that holds it.
+-- status 'stale' = no fresh price at close_at → the stake is refunded.
+CREATE TABLE IF NOT EXISTS settlements (
+  bet_id     TEXT    PRIMARY KEY REFERENCES bets (bet_id),
+  close_at   BIGINT  NOT NULL,
+  status     TEXT    NOT NULL CHECK (status IN ('fresh', 'stale', 'excluded')),
+  price_usd  DOUBLE PRECISION,
+  source_ts  BIGINT,
+  leaf       TEXT    NOT NULL,
+  signature  TEXT    NOT NULL REFERENCES anchors (signature),
+  leaf_index INTEGER NOT NULL,
+  proof      TEXT    NOT NULL,
+  CHECK (source_ts IS NULL OR source_ts <= close_at)
 );

@@ -21,7 +21,7 @@ const cache = new PriceCache(db, cards, cg, systemClock, cfg);
 const anchorKey = process.env.SOLANA_ANCHOR_KEYPAIR;
 const anchor = anchorKey ? new AnchorService(db, cache, systemClock, new SolanaMemoSender(process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com", loadKeypair(anchorKey))) : undefined;
 if (!anchor) console.warn("SOLANA_ANCHOR_KEYPAIR is empty: bets are not anchored on Solana");
-const app = buildServer({ db, cache, clock: systemClock, staleAfterMs: cfg.staleAfterMs, logger: process.env.LOG === "1", anchor, writeToken: process.env.API_WRITE_TOKEN || undefined });
+const app = buildServer({ db, cache, clock: systemClock, staleAfterMs: cfg.staleAfterMs, logger: process.env.LOG === "1", anchor, writeToken: process.env.API_WRITE_TOKEN || undefined, betDurationMs: cfg.betDurationMs });
 
 if (cfg.apiKey && process.env.NO_POLL !== "1") {
   cache.start();
@@ -38,7 +38,7 @@ if (cfg.apiKey && process.env.NO_POLL !== "1") {
 }
 
 await app.listen({ port: cfg.port, host: "0.0.0.0", backlog: 4096 }); // the OS may cap it (macOS somaxconn = 128)
-console.log(`imo data-service on :${cfg.port} · ${cards.length} cards · poll ${cfg.pollIntervalMs} ms · stale after ${cfg.staleAfterMs} ms`);
+console.log(`imo data-service on :${cfg.port} · ${cards.length} cards · poll ${cfg.pollIntervalMs} ms · stale after ${cfg.staleAfterMs} ms · bets close after ${cfg.betDurationMs / 60_000} min`);
 
 const shutdown = () => {
   cache.stop();

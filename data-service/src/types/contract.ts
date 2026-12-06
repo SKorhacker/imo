@@ -3,12 +3,12 @@
 // Every JSON response also carries `attribution: "Data by CoinGecko API"`, and the UI shows it next to prices.
 //
 //   GET  /v1/prices                     → PricesResponse        (from memory, never triggers a CoinGecko call)
-//   GET  /v1/session?at=<ms>            → SessionInfo           (game day, close time, Crypto Day)
+//   GET  /v1/session?at=<ms>            → SessionInfo           (pack day, Crypto Day, bet duration)
 //   GET  /v1/volatility                 → VolatilityResponse    (σ for leverage = rarity / σ)
 //   POST /v1/bets   PlaceBetRequest     → 201 Bet (new) · 200 Bet (same click repeated) · 4xx/503 BetError
 //   GET  /v1/bets?userId=&gameDay=      → Bet[]
-//   GET  /v1/close/:gameDay             → CloseResponse         (settlement prices + their Solana anchor)
 //   GET  /v1/bets/:betId/proof          → BetProof              (Merkle proof of the bet, anchored on Solana devnet)
+//   GET  /v1/bets/:betId/settlement     → Settlement            (close price 24 h after the bet + its Solana anchor)
 //   GET  /v1/health                     → poller state + CoinGecko call counters
 
 export type CardStatus = "fresh" | "stale" | "excluded";
@@ -31,12 +31,16 @@ export interface CardPrice {
 }
 
 export interface SessionInfo {
-  gameDay: string; // YYYY-MM-DD (New York date of the close)
-  kind: "regular" | "early_close" | "crypto_day";
+  /** YYYY-MM-DD, Paris date: one pack, one bet per card and a budget of 50 per pack day. */
+  packDay: string;
+  /** crypto_day = weekend or NYSE holiday: stock cards can't be bet. */
+  kind: "stock_day" | "crypto_day";
   reason: string | null;
-  opensAt: number;
-  closeAt: number;
-  closeParis: string; // "22:00" normally, "21:00" during the US/EU DST-gap weeks
+  /** Paris midnights (UTC ms). */
+  startsAt: number;
+  endsAt: number;
+  /** A bet closes placedAt + betDurationMs (24 h; minutes on a demo server). */
+  betDurationMs: number;
   calendarVersion: string;
 }
 
@@ -60,12 +64,14 @@ export interface Bet {
   betId: string;
   userId: string;
   cardId: string;
+  /** Paris pack day of the bet. */
   gameDay: string;
   direction: "up" | "down";
   stake: number;
   placedAt: number;
   /** Frozen at placement. Invariant: sourceTs ≤ observedAt ≤ placedAt. */
   frozenPrice: { priceUsd: number; sourceTs: number; observedAt: number };
+  /** placedAt + 24 h. */
   closeAt: number;
   /** sha256(betId|userId|cardId|gameDay|direction|stake|placedAt|priceUsd|sourceTs|closeAt), can be written on Solana. */
   commitment: string;
@@ -73,7 +79,7 @@ export interface Bet {
 
 export type BetErrorCode =
   | "invalid_request" | "invalid_stake" | "unknown_card" | "card_excluded" | "stocks_closed" | "price_stale"
-  | "already_bet" | "daily_budget_exceeded" | "market_closed" | "calendar_out_of_range";
+  | "already_bet" | "daily_budget_exceeded" | "calendar_out_of_range" | "unauthorized";
 
 export interface BetError {
   code: BetErrorCode;
@@ -95,17 +101,7 @@ export interface VolatilityResponse {
   cards: VolatilityEntry[];
 }
 
-export interface ClosePrice {
-  cardId: string;
-  /** fresh: usable for settlement. stale/excluded: Kevin refunds the stake (no fair price at the close). */
-  status: CardStatus;
-  priceUsd: number | null;
-  sourceTs: number | null;
-  /** sha256(gameDay|closeAt|cardId|status|priceUsd|sourceTs): the Merkle leaf anchored on Solana. */
-  leaf: string;
-}
-
-/** A Solana transaction holding a Merkle root in its memo ("imo:v1:bets:<n>:<root>" or "imo:v1:close:<day>:<n>:<root>"). */
+/** A Solana transaction holding a Merkle root in its memo ("imo:v1:bets:<n>:<root>" or "imo:v1:settle:<n>:<root>"). */
 export interface SolanaAnchor {
   signature: string;
   root: string;
@@ -120,12 +116,21 @@ export type BetProof =
   | { bet: Bet; status: "pending" }
   | ({ bet: Bet; status: "anchored"; leafIndex: number; proof: { h: string; s: "L" | "R" }[] } & SolanaAnchor);
 
-export interface CloseResponse {
-  attribution: "Data by CoinGecko API";
-  gameDay: string;
-  closeAt: number;
-  final: boolean; // false until serverTime ≥ closeAt
-  /** null until the day's closing prices are anchored (about 1 min after the close). */
-  anchor: SolanaAnchor | null;
-  cards: ClosePrice[];
+export interface ClosePrice {
+  /** fresh: use it to settle. stale/excluded: no fair price at closeAt → refund the stake. */
+  status: CardStatus;
+  /** Last journal price observed at or before closeAt. */
+  priceUsd: number | null;
+  sourceTs: number | null;
+  /** sha256(betId|commitment|closeAt|status|priceUsd|sourceTs): the Merkle leaf anchored on Solana. */
+  leaf: string;
 }
+
+/**
+ * open: the 24 h are not over. closed: close price known, anchoring within ~30 s (final unless the server
+ * restarts before anchoring, in which case it is recomputed identically from the journal). anchored: on Solana.
+ */
+export type Settlement =
+  | { bet: Bet; status: "open"; close: null }
+  | { bet: Bet; status: "closed"; close: ClosePrice }
+  | ({ bet: Bet; status: "anchored"; close: ClosePrice; leafIndex: number; proof: { h: string; s: "L" | "R" }[] } & SolanaAnchor);

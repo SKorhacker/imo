@@ -3,7 +3,6 @@
 import { describe, it, expect } from "vitest";
 import { makeEnv, json, fixture, fixtureDir, runVerify } from "./helpers.js";
 import { BetService } from "../src/bets/index.js";
-import { session } from "../src/calendar/index.js";
 import { seededRng } from "../../lib/packs.js";
 
 interface Day { cardId: string; coinId: string; body: { prices: [number, number][] } }
@@ -40,7 +39,8 @@ function replayEnv(mutate: (coinId: string, t: number, p: number) => number = (_
 describe(`replay of a recorded day (${days.length} cards, ${new Date(start).toISOString()} → ${new Date(end).toISOString()})`, () => {
   it("journal = recording; CoinGecko calls = 2 per poll whatever happens; bets freeze the right price", async () => {
     const env = replayEnv();
-    const bets = new BetService(env.db, env.cache, env.clock);
+    const DURATION = 6 * 3_600_000; // 6 h bets so that settlements fall inside the 24 h recording
+    const bets = new BetService(env.db, env.cache, env.clock, DURATION);
     const rng = seededRng(42);
     let polls = 0;
     const placed: { cardId: string; coinId: string; pollAt: number; price: number }[] = [];
@@ -56,7 +56,7 @@ describe(`replay of a recorded day (${days.length} cards, ${new Date(start).toIS
         const d = days[Math.floor(rng() * days.length)]!;
         const r = bets.place({ userId: `p${Math.floor(rng() * 400)}`, cardId: d.cardId, direction: rng() < 0.5 ? "up" : "down", stake: 1 + Math.floor(rng() * 25) });
         if (r.ok && r.created) placed.push({ cardId: d.cardId, coinId: d.coinId, pollAt: lastPoll, price: r.bet.frozenPrice.priceUsd });
-        else if (!r.ok && d.cardId.startsWith("stock-")) expect(r.error.code).toBe("stocks_closed"); // the window is a weekend
+        else if (!r.ok && d.cardId.startsWith("stock-")) expect(r.error.code).toBe("stocks_closed"); // the window is a weekend (Paris Sat–Sun)
       }
     }
     expect(env.cg.stats.calls).toBe(polls * 2);
@@ -70,17 +70,17 @@ describe(`replay of a recorded day (${days.length} cards, ${new Date(start).toIS
     for (const b of placed) expect(b.price).toBe(lastAt(b.coinId, b.pollAt)![1]);
     expect(Object.values(runVerify(env.db)).every((v) => v === 0)).toBe(true);
 
-    // settlement: the close of Saturday 5 Dec (21:00 UTC) is inside the recording
-    const close = session("2026-12-05").closeAt;
-    expect(close).toBeGreaterThan(start);
-    for (const d of days) {
-      const q = env.cache.closingPrice(d.cardId, close);
-      expect(q.tick!.priceUsd, d.cardId).toBe(lastAt(d.coinId, close)![1]);
+    // settlement: every bet whose 6 h ended inside the recording closes at the recorded price at its closeAt
+    const settled = env.db.prepare("SELECT bet_id, card_id, close_at FROM bets WHERE close_at <= ?").all(end) as { bet_id: string; card_id: string; close_at: number }[];
+    expect(settled.length).toBeGreaterThan(500);
+    for (const b of settled) {
+      const q = env.cache.closingPrice(b.card_id, b.close_at);
+      expect(q.tick!.priceUsd, b.bet_id).toBe(lastAt(days.find((d) => d.cardId === b.card_id)!.coinId, b.close_at)![1]);
     }
     // C4: a card absent from every answer is excluded, never priced at 0
     expect(env.cache.quote("cardano")).toMatchObject({ status: "excluded", reason: "never_priced" });
-    console.log(`replayed ${polls} polls, ${env.cg.stats.calls} CoinGecko calls, ${placed.length} bets, verify.sql all 0`);
-  });
+    console.log(`replayed ${polls} polls, ${env.cg.stats.calls} CoinGecko calls, ${placed.length} bets, ${settled.length} settlements, verify.sql all 0`);
+  }, 30_000);
 
   it("C5: a one-poll ×10 bad tick on BTC is never journaled; a real level change is accepted after confirmation", async () => {
     const spikeAt = start + 6 * 3_600_000;

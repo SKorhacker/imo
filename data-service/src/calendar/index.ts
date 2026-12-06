@@ -1,6 +1,8 @@
-// Game-day calendar. The close of game day D is 16:00 America/New_York on D (13:00 on NYSE early closes),
-// converted to UTC with the runtime's IANA tzdata, so US/EU DST mismatch weeks come out right by construction.
-// Weekends and NYSE holidays are Crypto Days: stocks are off, the close is still 16:00 NY.
+// Calendar. A bet closes 24 h after it is placed (src/bets). This module answers two other questions:
+//  - pack day: the Paris calendar date of a bet (one pack per day, one bet per card per pack day, 50 per day),
+//    from Paris midnight to Paris midnight via IANA tzdata (23 h / 25 h on DST switch days);
+//  - Crypto Day: a pack day that is a weekend or an NYSE holiday → crypto only, no stocks.
+// The NYSE session (16:00 New York close, 13:00 early closes) is still used to pick stock closes for nervosity.
 import cal from "./nyse.json" with { type: "json" };
 
 export const CALENDAR_VERSION = cal.version;
@@ -91,15 +93,29 @@ export function session(day: string): Session {
   };
 }
 
-/** The game day an instant belongs to: the first close strictly after t. */
-export function gameDayAt(t: number): Session {
-  const today = session(localDate(t));
-  return t < today.closeAt ? today : session(addDays(today.day, 1));
+export const PACK_TZ = "Europe/Paris";
+
+export interface PackDay {
+  /** YYYY-MM-DD, Paris calendar date. */
+  day: string;
+  kind: "stock_day" | "crypto_day";
+  reason: string | null;
+  /** Paris midnight that starts / ends the pack day (UTC ms). */
+  startsAt: number;
+  endsAt: number;
+  calendarVersion: string;
 }
 
-/** Session that was open just before `day` closed: bets for `day` open at the previous day's close. */
-export function opensAt(day: string): number {
-  return session(addDays(day, -1)).closeAt;
+/** Pack day of an instant. Crypto Day if that date is a weekend or an NYSE holiday (early closes still trade). */
+export function packDayAt(t: number): PackDay {
+  const day = localDate(t, PACK_TZ);
+  const s = session(day);
+  return {
+    day,
+    kind: s.kind === "crypto_day" ? "crypto_day" : "stock_day",
+    reason: s.kind === "crypto_day" ? s.reason : null,
+    startsAt: zonedToUtc(day, "00:00", PACK_TZ),
+    endsAt: zonedToUtc(addDays(day, 1), "00:00", PACK_TZ),
+    calendarVersion: s.calendarVersion,
+  };
 }
-
-export const isStockTradable = (s: Session) => s.kind !== "crypto_day";

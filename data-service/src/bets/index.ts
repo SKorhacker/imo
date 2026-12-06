@@ -1,12 +1,13 @@
 // Frozen-price bets. One synchronous SQLite IMMEDIATE transaction does all of this:
 // read the existing bet, check the daily budget, insert. Two clicks can't both pass the checks.
 // The price is the cached journal row at the moment of the bet, never a later one.
+// The bet closes BET_DURATION_MS (24 h) after it is placed; its "day" is the Paris pack day.
 import { createHash, randomUUID } from "node:crypto";
 import type { DB } from "../db/index.js";
 import type { Clock } from "../clock.js";
 import type { PriceCache } from "../cache/index.js";
 import { BET_RULES } from "../config.js";
-import { gameDayAt, isStockTradable, CalendarOutOfRangeError, type Session } from "../calendar/index.js";
+import { packDayAt, CalendarOutOfRangeError, type PackDay } from "../calendar/index.js";
 import type { Bet, BetError, BetErrorCode, PlaceBetRequest } from "../types/contract.js";
 
 export type PlaceBetResult = { ok: true; created: boolean; bet: Bet } | { ok: false; error: BetError };
@@ -35,7 +36,7 @@ export class BetService {
   private sumDay;
   private insert;
 
-  constructor(private db: DB, private cache: PriceCache, private clock: Clock) {
+  constructor(private db: DB, private cache: PriceCache, private clock: Clock, readonly betDurationMs = 86_400_000) {
     this.findOne = db.prepare(`SELECT * FROM bets WHERE user_id = ? AND card_id = ? AND game_day = ?`);
     this.sumDay = db.prepare(`SELECT COALESCE(SUM(stake), 0) AS s FROM bets WHERE user_id = ? AND game_day = ?`);
     this.insert = db.prepare(
@@ -53,14 +54,14 @@ export class BetService {
     const card = this.cache.cards.find((c) => c.id === req.cardId);
     if (!card) return fail("unknown_card", `unknown card ${req.cardId}`, 404);
 
-    let s: Session;
+    let s: PackDay;
     try {
-      s = gameDayAt(this.clock.now());
+      s = packDayAt(this.clock.now());
     } catch (e) {
       if (e instanceof CalendarOutOfRangeError) return fail("calendar_out_of_range", e.message, 503);
       throw e;
     }
-    if (card.kind === "stock" && !isStockTradable(s)) return fail("stocks_closed", `${s.day} is a Crypto Day (${s.reason}): stocks can't be bet`, 409);
+    if (card.kind === "stock" && s.kind === "crypto_day") return fail("stocks_closed", `${s.day} is a Crypto Day (${s.reason}): stocks can't be bet`, 409);
 
     const q = this.cache.quote(card.id);
     if (q.status === "excluded") return fail("card_excluded", `card excluded: ${q.reason}`, 409);
@@ -77,10 +78,9 @@ export class BetService {
       if (spent + req.stake > BET_RULES.dailyBudget) return fail("daily_budget_exceeded", `daily budget ${BET_RULES.dailyBudget}: ${spent} already staked`, 409);
 
       const placedAt = Math.max(this.clock.now(), tick.observedAt);
-      if (placedAt >= s.closeAt) return fail("market_closed", "game day closed while placing the bet", 409);
       const base = {
         betId: randomUUID(), userId: req.userId, cardId: card.id, gameDay: s.day, direction: req.direction, stake: req.stake, placedAt,
-        frozenPrice: { priceUsd: tick.priceUsd, sourceTs: tick.sourceTs, observedAt: tick.observedAt }, closeAt: s.closeAt,
+        frozenPrice: { priceUsd: tick.priceUsd, sourceTs: tick.sourceTs, observedAt: tick.observedAt }, closeAt: placedAt + this.betDurationMs,
       };
       const bet: Bet = { ...base, commitment: betCommitment(base) };
       this.insert.run({ ...bet, ...bet.frozenPrice });

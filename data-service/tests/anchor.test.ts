@@ -1,10 +1,9 @@
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
 import { buildTree, verifyProof } from "../src/anchor/merkle.js";
-import { AnchorService, closeLeaf, type MemoSender } from "../src/anchor/index.js";
+import { AnchorService, settlementLeaf, type MemoSender } from "../src/anchor/index.js";
 import { betCommitment } from "../src/bets/index.js";
 import { buildServer } from "../src/api/server.js";
-import { session } from "../src/calendar/index.js";
 import { makeEnv, retimed } from "./helpers.js";
 import { createHash } from "node:crypto";
 
@@ -104,19 +103,40 @@ describe("anchoring bets on Solana (Memo, devnet)", () => {
     expect(() => env.db.prepare("DELETE FROM bet_anchors").run()).toThrow(/append-only/);
   });
 
-  it("closing prices: one anchor per day, ≥ 1 min after the close, rebuildable from GET /v1/close", async () => {
-    const { env, sender, anchor, app } = await world();
-    const s = session("2026-12-08");
+  it("settlement: 24 h after each bet its close price is fixed, anchored, and rebuildable by anyone", async () => {
+    const { env, sender, anchor, app, bet } = await world();
+    const b = await bet("s", "solana");
+    const url = `/v1/bets/${b.betId}/settlement`;
+    expect((await app.inject({ method: "GET", url })).json().status).toBe("open");
+
+    // prices keep coming for 24 h; the last value before closeAt is the close price
+    env.clock.set(b.closeAt - 15_000);
+    env.setHandler(retimed(b.closeAt - 20_000));
+    await env.cache.poll();
+    const expected = env.cache.quote("solana").tick!;
+    env.clock.set(b.closeAt + 5_000);
+    expect((await app.inject({ method: "GET", url })).json()).toMatchObject({ status: "closed", close: { status: "fresh", priceUsd: expected.priceUsd } });
+
+    env.clock.set(b.closeAt + 31_000);
     await anchor.tick();
-    expect(sender.memos.filter((m) => m.includes(":close:"))).toHaveLength(0); // not closed yet
-    env.clock.set(s.closeAt + 61_000);
+    const settle = sender.memos.filter((m) => m.startsWith("imo:v1:settle:"));
+    expect(settle).toHaveLength(1);
+    const st = (await app.inject({ method: "GET", url })).json();
+    expect(st.status).toBe("anchored");
+    expect(st.close.sourceTs).toBeLessThanOrEqual(b.closeAt);
+    expect(settlementLeaf({ betId: b.betId, commitment: b.commitment, closeAt: b.closeAt, ...st.close })).toBe(st.close.leaf);
+    expect(verifyProof(st.close.leaf, st.proof, settle[0]!.split(":").at(-1)!)).toBe(true);
     await anchor.tick();
+    expect(sender.memos.filter((m) => m.startsWith("imo:v1:settle:"))).toHaveLength(1); // settled once
+    expect(() => env.db.prepare("UPDATE settlements SET price_usd = 1").run()).toThrow(/append-only/);
+  });
+
+  it("settlement with no fresh price at the close is anchored as stale (refund is verifiable too)", async () => {
+    const { env, anchor, app, bet } = await world();
+    const b = await bet("t", "ethereum");
+    env.clock.set(b.closeAt + 31_000); // no poll during the 24 h: last price is 24 h old at closeAt
     await anchor.tick();
-    const closes = sender.memos.filter((m) => m.startsWith("imo:v1:close:2026-12-08:"));
-    expect(closes).toHaveLength(1);
-    const body = (await app.inject({ method: "GET", url: "/v1/close/2026-12-08" })).json();
-    for (const c of body.cards) expect(closeLeaf(body.gameDay, body.closeAt, c)).toBe(c.leaf);
-    expect(buildTree(body.cards.map((c: { leaf: string }) => c.leaf)).root).toBe(closes[0]!.split(":").at(-1));
-    expect(body.anchor.memo).toBe(closes[0]);
+    const st = (await app.inject({ method: "GET", url: `/v1/bets/${b.betId}/settlement` })).json();
+    expect(st).toMatchObject({ status: "anchored", close: { status: "stale" } });
   });
 });

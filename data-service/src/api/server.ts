@@ -5,19 +5,20 @@ import type { Clock } from "../clock.js";
 import type { PriceCache } from "../cache/index.js";
 import { BetService } from "../bets/index.js";
 import type { AnchorService } from "../anchor/index.js";
-import { closeLeaf } from "../anchor/index.js";
+import { settlementLeaf } from "../anchor/index.js";
 import { latestVolatility } from "../volatility/index.js";
-import { gameDayAt, session, opensAt, isStockTradable, CalendarOutOfRangeError, type Session } from "../calendar/index.js";
+import { packDayAt, CalendarOutOfRangeError, type PackDay } from "../calendar/index.js";
 import { ATTRIBUTION } from "../config.js";
-import type { BetProof, CardPrice, CloseResponse, PlaceBetRequest, PricesResponse, SessionInfo, VolatilityResponse } from "../types/contract.js";
+import type { BetProof, CardPrice, PlaceBetRequest, PricesResponse, SessionInfo, Settlement, VolatilityResponse } from "../types/contract.js";
 
-export function sessionInfo(s: Session): SessionInfo {
-  return { gameDay: s.day, kind: s.kind, reason: s.reason, opensAt: opensAt(s.day), closeAt: s.closeAt, closeParis: s.closeParis, calendarVersion: s.calendarVersion };
+export function sessionInfo(s: PackDay, betDurationMs: number): SessionInfo {
+  return { packDay: s.day, kind: s.kind, reason: s.reason, startsAt: s.startsAt, endsAt: s.endsAt, betDurationMs, calendarVersion: s.calendarVersion };
 }
 
-export function buildServer(deps: { db: DB; cache: PriceCache; clock: Clock; staleAfterMs: number; logger?: boolean; anchor?: AnchorService; writeToken?: string }) {
+export function buildServer(deps: { db: DB; cache: PriceCache; clock: Clock; staleAfterMs: number; logger?: boolean; anchor?: AnchorService; writeToken?: string; betDurationMs?: number }) {
   const { db, cache, clock, anchor } = deps;
-  const bets = new BetService(db, cache, clock);
+  const betDurationMs = deps.betDurationMs ?? 86_400_000;
+  const bets = new BetService(db, cache, clock, betDurationMs);
   const app = Fastify({ logger: deps.logger ?? false });
 
   app.addHook("onSend", async (_req, reply) => {
@@ -30,11 +31,11 @@ export function buildServer(deps: { db: DB; cache: PriceCache; clock: Clock; sta
   });
 
   app.get("/v1/prices", async (): Promise<PricesResponse> => {
-    const s = gameDayAt(clock.now());
+    const s = packDayAt(clock.now());
     const kindOf = new Map(cache.cards.map((c) => [c.id, c]));
     const cards: CardPrice[] = cache.snapshot().map((q) => {
       const c = kindOf.get(q.cardId)!;
-      const stockOff = c.kind === "stock" && !isStockTradable(s);
+      const stockOff = c.kind === "stock" && s.kind === "crypto_day";
       return {
         cardId: q.cardId, symbol: c.symbol, kind: c.kind, status: q.status,
         reason: q.reason ?? (stockOff ? "stocks_closed" : null),
@@ -42,10 +43,10 @@ export function buildServer(deps: { db: DB; cache: PriceCache; clock: Clock; sta
         bettable: q.status === "fresh" && !stockOff,
       };
     });
-    return { attribution: ATTRIBUTION, serverTime: clock.now(), session: sessionInfo(s), staleAfterMs: deps.staleAfterMs, cards };
+    return { attribution: ATTRIBUTION, serverTime: clock.now(), session: sessionInfo(s, betDurationMs), staleAfterMs: deps.staleAfterMs, cards };
   });
 
-  app.get<{ Querystring: { at?: string } }>("/v1/session", async (req) => sessionInfo(gameDayAt(req.query.at ? Number(req.query.at) : clock.now())));
+  app.get<{ Querystring: { at?: string } }>("/v1/session", async (req) => sessionInfo(packDayAt(req.query.at ? Number(req.query.at) : clock.now()), betDurationMs));
 
   app.get("/v1/volatility", async (): Promise<VolatilityResponse> => ({
     attribution: ATTRIBUTION,
@@ -54,7 +55,7 @@ export function buildServer(deps: { db: DB; cache: PriceCache; clock: Clock; sta
 
   app.post<{ Body: PlaceBetRequest }>("/v1/bets", async (req, reply) => {
     // Public deploy: only the game server (which knows the token) may write. Reads stay open.
-    if (deps.writeToken && req.headers.authorization !== `Bearer ${deps.writeToken}`) return reply.code(401).send({ code: "unauthorized", message: "missing or wrong bearer token" });
+    if (deps.writeToken && req.headers.authorization !== `Bearer ${deps.writeToken}`) return reply.code(401).send({ code: "unauthorized", message: "missing or wrong bearer token", httpStatus: 401 });
     const r = bets.place(req.body ?? ({} as PlaceBetRequest));
     if (!r.ok) return reply.code(r.error.httpStatus).send(r.error);
     return reply.code(r.created ? 201 : 200).send(r.bet);
@@ -72,17 +73,14 @@ export function buildServer(deps: { db: DB; cache: PriceCache; clock: Clock; sta
     return anchor.proof(bet);
   });
 
-  app.get<{ Params: { gameDay: string } }>("/v1/close/:gameDay", async (req): Promise<CloseResponse> => {
-    const s = session(req.params.gameDay);
-    return {
-      attribution: ATTRIBUTION, gameDay: s.day, closeAt: s.closeAt, final: clock.now() >= s.closeAt,
-      anchor: anchor?.closeAnchor(s.day) ?? null,
-      cards: cache.cards.map((c) => {
-        const q = cache.closingPrice(c.id, s.closeAt);
-        const card = { cardId: c.id, status: q.status, priceUsd: q.tick?.priceUsd ?? null, sourceTs: q.tick?.sourceTs ?? null };
-        return { ...card, leaf: closeLeaf(s.day, s.closeAt, card) };
-      }),
-    };
+  app.get<{ Params: { betId: string } }>("/v1/bets/:betId/settlement", async (req, reply): Promise<Settlement | void> => {
+    const bet = bets.get(req.params.betId);
+    if (!bet) return reply.code(404).send({ code: "unknown_bet", message: "no such bet" });
+    if (anchor) return anchor.settlement(bet);
+    if (clock.now() < bet.closeAt) return { bet, status: "open", close: null };
+    const q = cache.closingPrice(bet.cardId, bet.closeAt);
+    const c = { betId: bet.betId, commitment: bet.commitment, closeAt: bet.closeAt, status: q.status, priceUsd: q.tick?.priceUsd ?? null, sourceTs: q.tick?.sourceTs ?? null };
+    return { bet, status: "closed", close: { status: c.status, priceUsd: c.priceUsd, sourceTs: c.sourceTs, leaf: settlementLeaf(c) } };
   });
 
   app.get("/v1/health", async () => ({ attribution: ATTRIBUTION, serverTime: clock.now(), ...cache.health(), solana: anchor?.health() ?? null }));
